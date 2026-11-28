@@ -9,7 +9,7 @@ window.MELIPOP_DATA = {
     name: 'Melipop Design Lab',
     discipline: 'Spatial and Product Design',
     tagline: 'Play. Make. Transform.',
-    quote: 'For us, complexity is a fun idea. And simplicity, a fun challenge.',
+    quote: 'Where complexity is the fun idea, and simplicity the fun challenge.',
     summary:
       'Melipop is a spatial and product design practice working across scales, from products and interiors to architecture and large-scale systems. The website presents projects, research and teaching, products for sale, and the trajectory behind the studio without dividing them into separate professional identities.',
   },
@@ -1285,7 +1285,7 @@ window.MELIPOP_DATA = {
       'Architect & Project Manager — GLOCALSTUDIO (Caracas/Budapest) & LAB.PRO.FAB',
       'M.Eng. Integrated Design (Computational Design) & Research Assistant — TH-OWL, Germany',
       'Computational Design Lead — AVANCIS GmbH (Building Skins / Solar Façades)',
-      'Founder & Independent Design Consultant — Melipop Creative Studio, Berlin',
+      'Founder & Independent Design Consultant — Melipop (Caracas 2015 → independent practice, Berlin)',
     ],
     cv: {
       education: [
@@ -1296,7 +1296,7 @@ window.MELIPOP_DATA = {
       ],
       experience: [
         'Computational Design Lead — AVANCIS GmbH (Solar Façades / Building Skins)',
-        'Founder & Independent Design Consultant — MeliPop Creative Studio, Berlin',
+        'Founder & Independent Design Consultant — Berlin',
         'Architect & Project Manager — GLOCALSTUDIO & LAB.PRO.FAB',
         'Research Assistant — TH-OWL, Germany · Lecturer — UCV, Venezuela · Product Designer — ProDiseño',
       ],
@@ -1307,7 +1307,7 @@ window.MELIPOP_DATA = {
       },
     },
     creditsStatement:
-      'Melipop brings together independent projects, collaborations and selected professional work developed by Melicia Planchart across studios, institutions and multidisciplinary teams. Every project credits the corresponding studio, institution and collaborators and identifies Melicia’s specific role.',
+      'The practice brings together independent projects, collaborations and selected professional work developed by Melicia Planchart across studios, institutions and multidisciplinary teams. Every project credits the corresponding studio, institution and collaborators and identifies Melicia’s specific role.',
     collaborators: [
       { name: 'Ana', context: "Savignyplatz Children's Rooms" },
       { name: 'Tomás', context: 'Casa Bali' },

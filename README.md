@@ -2,7 +2,7 @@
 
 **Spatial and Product Design · Play. Make. Transform.**
 
-> *For us, complexity is a fun idea. And simplicity, a fun challenge.*
+> *Where complexity is the fun idea, and simplicity the fun challenge.*
 
 Static HTML, CSS, and JavaScript portfolio, research, shop, and studio website for **Melipop Design Lab**, founded by Melicia Planchart.
 

@@ -56,11 +56,13 @@
     if (!siteHeaderEl) return;
     if (headerPinned || navEl.classList.contains('is-open')) return;
     siteHeaderEl.classList.add('is-hidden');
+    document.body.classList.remove('is-header-visible');
   }
 
   function showHeader(idleMs = 2000) {
     if (!siteHeaderEl) return;
     siteHeaderEl.classList.remove('is-hidden');
+    document.body.classList.add('is-header-visible');
     clearHeaderIdleTimer();
     if (idleMs > 0 && !headerPinned && !navEl.classList.contains('is-open')) {
       headerIdleTimer = setTimeout(hideHeader, idleMs);
@@ -120,8 +122,8 @@
     return `
       <button type="button" class="project-card" data-open-project="${escapeHtml(project.id)}">
         <div class="project-card-scale-bar" data-scale="${escapeHtml(project.scale)}">
-          <span class="card-scale-letter">${escapeHtml(project.scale)}</span>
-          <span class="card-scale-label">${escapeHtml(scaleLabel)}</span>
+          <span class="card-scale-letter">${renderCutoutScaleLetter(project.scale)}</span>
+          <span class="card-scale-label">${renderSketchTitle(scaleLabel, project.scale)}</span>
         </div>
         <div class="project-card-media">
           ${renderMedia(project)}
@@ -137,210 +139,93 @@
   /* ------------------------------------------------------------------------
      SHARED HERO BANNER — ARCHITECTURAL MATERIAL BANDS + HANDMADE PAPER STAMPS
      ------------------------------------------------------------------------ */
-  function seededNoise(seed) {
-    let s = seed % 2147483647;
-    if (s <= 0) s += 2147483646;
-    return () => {
+  function renderCutoutScaleLetter(scaleId) {
+    const fileMap = {
+      S: 'assets/images/stamp-s.png',
+      M: 'assets/images/stamp-m.png',
+      L: 'assets/images/stamp-l.png',
+      XL: 'assets/images/stamp-xl.png',
+    };
+    const src = fileMap[scaleId] || fileMap.S;
+    return `<img class="cutout-letter-img cutout-letter--${escapeHtml(scaleId)}" src="${src}" alt="${escapeHtml(scaleId)}" decoding="async" />`;
+  }
+
+  let sketchTitleUid = 0;
+
+  function renderSketchTitle(label, scaleId) {
+    const text = String(label || '').toUpperCase();
+    const widthMap = {
+      S: 344,
+      M: 364,
+      L: 492,
+      XL: 440,
+      STUDIO: 796,
+    };
+    const seedMap = { S: 131, M: 257, L: 389, XL: 521, STUDIO: 643 };
+    const w = widthMap[scaleId] || Math.max(280, text.length * 40 + 40);
+    const h = 82;
+    const capY = 21;
+    const baseY = 60;
+    const padX = 16;
+    const pid = `title-hatch-${scaleId}-${++sketchTitleUid}`;
+
+    // Deterministic subtle variation for architectural fineliner drafting guidelines
+    let s = seedMap[scaleId] || 173;
+    const rand = () => {
       s = (s * 16807) % 2147483647;
       return (s - 1) / 2147483646;
     };
-  }
 
-  function buildHandmadeStampPath(w, h, seed) {
-    const rand = seededNoise(seed);
-    const pad = 10;
-    const x0 = pad;
-    const y0 = pad;
-    const x1 = w - pad;
-    const y1 = h - pad;
-    const step = 15;
-    const j = (amt) => (rand() - 0.5) * amt;
+    const guides = [];
+    // Extended top cap-line & bottom baseline drafting guidelines with slight hand wobble
+    guides.push(
+      `<path d="M 4 ${(capY + (rand() - 0.5) * 1.4).toFixed(1)} Q ${(w * 0.5).toFixed(0)} ${(capY - 0.8 + (rand() - 0.5) * 1.2).toFixed(1)} ${w - 4} ${(capY + (rand() - 0.5) * 1.4).toFixed(1)}" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.62" stroke-linecap="round" fill="none" />`
+    );
+    guides.push(
+      `<path d="M 4 ${(baseY + (rand() - 0.5) * 1.4).toFixed(1)} Q ${(w * 0.5).toFixed(0)} ${(baseY + 0.7 + (rand() - 0.5) * 1.2).toFixed(1)} ${w - 4} ${(baseY + (rand() - 0.5) * 1.4).toFixed(1)}" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.65" stroke-linecap="round" fill="none" />`
+    );
 
-    const parts = [`M ${(x0 + j(1.6)).toFixed(1)} ${(y0 + j(1.6)).toFixed(1)}`];
-
-    // Top edge (left -> right) with imperfect handmade perforation notches
-    const cols = Math.max(5, Math.round((x1 - x0) / step));
-    const dx = (x1 - x0) / cols;
-    for (let i = 0; i < cols; i++) {
-      const sx = x0 + i * dx;
-      const ex = sx + dx;
-      const mx = (sx + ex) / 2 + j(1.4);
-      const r = 3.8 + rand() * 1.4;
-      const n1 = mx - r;
-      const n2 = mx + r;
-      const depth = y0 + 3.4 + rand() * 1.7;
-      parts.push(`L ${n1.toFixed(1)} ${(y0 + j(1.2)).toFixed(1)}`);
-      parts.push(`Q ${mx.toFixed(1)} ${depth.toFixed(1)} ${n2.toFixed(1)} ${(y0 + j(1.2)).toFixed(1)}`);
-      parts.push(`L ${(ex + j(0.8)).toFixed(1)} ${(y0 + j(1.3)).toFixed(1)}`);
-    }
-
-    // Right edge (top -> bottom)
-    const rows = Math.max(6, Math.round((y1 - y0) / step));
-    const dy = (y1 - y0) / rows;
-    for (let i = 0; i < rows; i++) {
-      const sy = y0 + i * dy;
-      const ey = sy + dy;
-      const my = (sy + ey) / 2 + j(1.4);
-      const r = 3.8 + rand() * 1.4;
-      const n1 = my - r;
-      const n2 = my + r;
-      const depth = x1 - 3.4 - rand() * 1.7;
-      parts.push(`L ${(x1 + j(1.2)).toFixed(1)} ${n1.toFixed(1)}`);
-      parts.push(`Q ${depth.toFixed(1)} ${my.toFixed(1)} ${(x1 + j(1.2)).toFixed(1)} ${n2.toFixed(1)}`);
-      parts.push(`L ${(x1 + j(1.3)).toFixed(1)} ${(ey + j(0.8)).toFixed(1)}`);
-    }
-
-    // Bottom edge (right -> left)
-    for (let i = cols - 1; i >= 0; i--) {
-      const ex = x0 + i * dx;
-      const sx = ex + dx;
-      const mx = (sx + ex) / 2 + j(1.4);
-      const r = 3.8 + rand() * 1.4;
-      const n1 = mx + r;
-      const n2 = mx - r;
-      const depth = y1 - 3.4 - rand() * 1.7;
-      parts.push(`L ${n1.toFixed(1)} ${(y1 + j(1.2)).toFixed(1)}`);
-      parts.push(`Q ${mx.toFixed(1)} ${depth.toFixed(1)} ${n2.toFixed(1)} ${(y1 + j(1.2)).toFixed(1)}`);
-      parts.push(`L ${(ex + j(0.8)).toFixed(1)} ${(y1 + j(1.3)).toFixed(1)}`);
-    }
-
-    // Left edge (bottom -> top)
-    for (let i = rows - 1; i >= 0; i--) {
-      const ey = y0 + i * dy;
-      const sy = ey + dy;
-      const my = (sy + ey) / 2 + j(1.4);
-      const r = 3.8 + rand() * 1.4;
-      const n1 = my + r;
-      const n2 = my - r;
-      const depth = x0 + 3.4 + rand() * 1.7;
-      parts.push(`L ${(x0 + j(1.2)).toFixed(1)} ${n1.toFixed(1)}`);
-      parts.push(`Q ${depth.toFixed(1)} ${my.toFixed(1)} ${(x0 + j(1.2)).toFixed(1)} ${n2.toFixed(1)}`);
-      parts.push(`L ${(x0 + j(1.3)).toFixed(1)} ${(ey + j(0.8)).toFixed(1)}`);
-    }
-
-    parts.push('Z');
-    return parts.join(' ');
-  }
-
-  function buildIrregularHatchLines(w, h, seed) {
-    const rand = seededNoise(seed + 77);
-    const strokes = [];
-
-    // Primary irregular hand-drawn diagonal fineliner hatch strokes
-    let offset = -h * 0.4;
-    while (offset < w + h * 0.45) {
-      const gap = 4.4 + rand() * 3.4;
-      offset += gap;
-      const x1 = offset - 12 + (rand() - 0.5) * 3.5;
-      const y1 = 18 + (rand() - 0.5) * 4;
-      const slant = 64 + (rand() - 0.5) * 14;
-      const x2 = x1 - slant;
-      const y2 = h - 18 + (rand() - 0.5) * 4;
-      const cx = (x1 + x2) / 2 + (rand() - 0.5) * 5.5;
-      const cy = (y1 + y2) / 2 + (rand() - 0.5) * 4.5;
-      const sw = (0.85 + rand() * 0.7).toFixed(2);
-      const op = (0.68 + rand() * 0.28).toFixed(2);
-      strokes.push(
-        `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#3B0A4A" stroke-width="${sw}" stroke-linecap="round" opacity="${op}" fill="none" />`
+    // Subtle per-character vertical & occasional diagonal architectural construction ticks
+    const span = w - padX * 2;
+    const step = span / Math.max(1, text.length);
+    for (let i = 0; i <= text.length; i++) {
+      if (i > 0 && i < text.length && text[i - 1] === ' ') continue;
+      const x = padX + i * step + (rand() - 0.5) * 4;
+      const topOvershoot = capY - (6 + rand() * 7);
+      const botOvershoot = baseY + (5 + rand() * 7);
+      const tilt = (rand() - 0.5) * 2.2;
+      const op = (0.38 + rand() * 0.28).toFixed(2);
+      guides.push(
+        `<line x1="${x.toFixed(1)}" y1="${topOvershoot.toFixed(1)}" x2="${(x + tilt).toFixed(1)}" y2="${botOvershoot.toFixed(1)}" stroke="currentColor" stroke-width="0.75" stroke-opacity="${op}" stroke-linecap="round" />`
       );
+      // Add subtle angled drafting tangent line on every few letters (like the reference A, R, S, G, C)
+      if (i < text.length && /[ACDGKMRSVWX]/.test(text[i]) && rand() > 0.35) {
+        const dx = 16 + rand() * 14;
+        const yStart = capY - 4 + rand() * 10;
+        const yEnd = baseY + 5 - rand() * 8;
+        guides.push(
+          `<line x1="${(x + 2).toFixed(1)}" y1="${yStart.toFixed(1)}" x2="${(x + dx).toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="currentColor" stroke-width="0.65" stroke-opacity="0.34" stroke-linecap="round" />`
+        );
+      }
     }
-
-    // Secondary looser hand cross-hatch strokes for organic architectural sketch density
-    let crossOffset = -h * 0.2;
-    while (crossOffset < w + h * 0.35) {
-      crossOffset += 11 + rand() * 9;
-      const x1 = crossOffset + (rand() - 0.5) * 4;
-      const y1 = 24 + rand() * 24;
-      const len = 42 + rand() * 52;
-      const x2 = x1 + len * (0.55 + rand() * 0.25);
-      const y2 = y1 + len * (0.65 + rand() * 0.2);
-      const cx = (x1 + x2) / 2 + (rand() - 0.5) * 5;
-      const cy = (y1 + y2) / 2 + (rand() - 0.5) * 5;
-      const sw = (0.65 + rand() * 0.45).toFixed(2);
-      const op = (0.34 + rand() * 0.26).toFixed(2);
-      strokes.push(
-        `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#3B0A4A" stroke-width="${sw}" stroke-linecap="round" opacity="${op}" fill="none" />`
-      );
-    }
-
-    return strokes.join('');
-  }
-
-  function renderCutoutScaleLetter(scaleId) {
-    const specs = {
-      S: {
-        w: 132,
-        h: 152,
-        seed: 109,
-        paths: [
-          'M 95,54 C 91,37 78,32 63,33 C 45,33 34,43 35,58 C 35,71 47,77 63,81 C 77,84 83,88 83,96 C 83,103 75,107 64,107 C 53,107 45,101 41,93 L 30,100 C 35,113 49,120 66,119 C 87,119 99,109 98,93 C 98,79 87,71 70,67 C 56,64 50,61 51,54 C 51,48 57,45 65,45 C 74,45 80,49 84,57 Z',
-        ],
-      },
-      M: {
-        w: 132,
-        h: 152,
-        seed: 217,
-        paths: [
-          'M 25,118 Q 26,77 27,36 Q 36,35 45,36 Q 55,59 66,83 Q 77,59 87,36 Q 96,35 105,36 Q 106,77 107,118 Q 99,117 91,118 Q 90,91 90,64 Q 80,85 71,106 Q 66,105 61,106 Q 51,85 42,65 Q 41,92 41,118 Q 33,117 25,118 Z',
-        ],
-      },
-      L: {
-        w: 132,
-        h: 152,
-        seed: 331,
-        paths: [
-          'M 38,35 Q 48,34 57,35 Q 56,69 57,102 Q 77,101 98,102 Q 98,110 97,118 Q 67,119 37,118 Q 38,76 38,35 Z',
-        ],
-      },
-      XL: {
-        w: 162,
-        h: 152,
-        seed: 449,
-        paths: [
-          'M 24,37 Q 33,36 42,37 Q 48,50 54,64 Q 60,50 67,37 Q 75,36 83,37 Q 73,56 64,75 Q 75,95 85,116 Q 76,117 67,116 Q 60,101 53,87 Q 46,101 39,116 Q 31,117 23,116 Q 33,95 43,75 Q 33,56 24,37 Z',
-          'M 93,37 Q 101,36 109,37 Q 108,70 109,102 Q 123,101 138,102 Q 138,109 137,117 Q 115,117 92,116 Q 93,76 93,37 Z',
-        ],
-      },
-    };
-
-    const cfg = specs[scaleId] || specs.S;
-    const stampPath = buildHandmadeStampPath(cfg.w, cfg.h, cfg.seed);
-    const hatchMarkup = buildIrregularHatchLines(cfg.w, cfg.h, cfg.seed);
-    const clipId = `stamp-letter-clip-${scaleId}`;
-    const fw = cfg.w - 22;
-    const fh = cfg.h - 22;
-
-    const clipPaths = cfg.paths.map((d) => `<path d="${d}" />`).join('');
-    const outlinePaths = cfg.paths
-      .map(
-        (d) => `
-          <path d="${d}" fill="none" stroke="#3B0A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
-          <path d="${d}" transform="translate(1.25 -0.95)" fill="none" stroke="#3B0A4A" stroke-width="1" stroke-opacity="0.55" stroke-dasharray="20 3 11 2" stroke-linejoin="round" stroke-linecap="round" />
-        `
-      )
-      .join('');
 
     return `
-      <svg class="cutout-letter-svg cutout-letter--${escapeHtml(scaleId)}" viewBox="0 0 ${cfg.w} ${cfg.h}" aria-hidden="true" focusable="false">
+      <svg class="tv-bar-title-svg tv-bar-title-svg--${escapeHtml(scaleId)}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${escapeHtml(label)}" focusable="false">
         <defs>
-          <clipPath id="${clipId}">
-            ${clipPaths}
-          </clipPath>
+          <pattern id="${pid}" width="64" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)">
+            <path d="M0 2.0 Q18 1.3 36 2.3 T64 1.9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" fill="none" opacity="0.92" />
+            <path d="M0 5.1 Q22 5.7 42 4.8 T64 5.3" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.86" />
+            <path d="M0 8.4 Q16 7.8 34 8.7 T64 8.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.94" />
+            <path d="M0 11.6 Q24 12.1 46 11.3 T64 11.8" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" fill="none" opacity="0.84" />
+            <path d="M0 14.9 Q18 14.2 38 15.2 T64 14.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.92" />
+            <path d="M0 18.1 Q22 18.7 44 17.8 T64 18.3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.88" />
+            <path d="M0 20.9 Q20 20.4 40 21.2 T64 20.8" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" fill="none" opacity="0.8" />
+          </pattern>
         </defs>
-        <!-- Imperfect handmade perforated paper stamp -->
-        <path class="stamp-paper-body" d="${stampPath}" fill="#FAF8F2" stroke="#DFD7E3" stroke-width="1.35" stroke-linejoin="round" />
-        <!-- Hand-drawn wobbly fineliner inner stamp frame with subtle corner overshoots -->
-        <path d="M 19,22 Q ${(cfg.w / 2).toFixed(0)},20 ${(cfg.w - 19).toFixed(0)},22" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
-        <path d="M ${(cfg.w - 21).toFixed(0)},19 Q ${(cfg.w - 20).toFixed(0)},${(cfg.h / 2).toFixed(0)} ${(cfg.w - 22).toFixed(0)},${(cfg.h - 19).toFixed(0)}" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
-        <path d="M ${(cfg.w - 19).toFixed(0)},${(cfg.h - 21).toFixed(0)} Q ${(cfg.w / 2).toFixed(0)},${(cfg.h - 20).toFixed(0)} 19,${(cfg.h - 22).toFixed(0)}" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
-        <path d="M 21,${(cfg.h - 19).toFixed(0)} Q 20,${(cfg.h / 2).toFixed(0)} 22,19" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
-        <rect x="23" y="23" width="${fw - 2}" height="${fh - 2}" fill="none" stroke="#3B0A4A" stroke-width="0.55" stroke-opacity="0.16" stroke-dasharray="4 5" />
-        <!-- Irregular hand-drawn fineliner inner hatch clipped inside the letter -->
-        <g clip-path="url(#${clipId})">
-          ${hatchMarkup}
-        </g>
-        <!-- Hand-drawn fineliner letter contour (primary + loose sketch pass) -->
-        ${outlinePaths}
+        <g class="sketch-guides" aria-hidden="true">${guides.join('')}</g>
+        <text x="${padX}" y="43" text-anchor="start" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="url(#${pid})">${escapeHtml(text)}</text>
+        <text x="${padX}" y="43" text-anchor="start" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">${escapeHtml(text)}</text>
+        <text x="${padX + 0.9}" y="42.3" text-anchor="start" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.58" stroke-dasharray="15 2.5 9 2" stroke-linejoin="round" stroke-linecap="round">${escapeHtml(text)}</text>
       </svg>
     `;
   }
@@ -367,7 +252,7 @@
                   ${renderCutoutScaleLetter(s.id)}
                 </span>
                 <span class="tv-bar-meta">
-                  <strong class="tv-bar-title">${escapeHtml(s.label)}</strong>
+                  <strong class="tv-bar-title">${renderSketchTitle(s.label, s.id)}</strong>
                   <span class="tv-bar-desc">${escapeHtml(s.shortDesc)}</span>
                   <span class="tv-bar-touch-cta" aria-hidden="true">Explore ${s.id} →</span>
                 </span>
@@ -493,28 +378,16 @@
           </div>
           <div class="portal-grid">
             <a href="#work" class="portal-card is-yellow">
-              <div>
-                <span class="eyebrow">01 · Portfolio &amp; Research</span>
-                <h3>WORK</h3>
-                <p>Projects organised by scale (S, M, L, XL) alongside Computational Design Research, Design Education at FAU UCV, Workshops and Publications.</p>
-              </div>
-              <span class="portal-cta">Enter Work →</span>
+              <span class="eyebrow">01 · Portfolio &amp; Research</span>
+              <h3>WORK</h3>
             </a>
             <a href="#shop" class="portal-card is-pink">
-              <div>
-                <span class="eyebrow">02 · Curated Editions</span>
-                <h3>SHOP</h3>
-                <p>Games, books, objects and limited editions — including Zooloriko, El viaje de Aurelia, and Feli & Meli’s Palanca / PLANK.</p>
-              </div>
-              <span class="portal-cta">Browse Shop →</span>
+              <span class="eyebrow">02 · Curated Editions</span>
+              <h3>SHOP</h3>
             </a>
             <a href="#studio" class="portal-card is-blue">
-              <div>
-                <span class="eyebrow">03 · Practice &amp; People</span>
-                <h3>STUDIO</h3>
-                <p>Profile of Melicia Planchart, selected trajectory across Venezuela and Germany, collaborators, CV, LinkedIn and studio contact.</p>
-              </div>
-              <span class="portal-cta">Meet the Studio →</span>
+              <span class="eyebrow">03 · Practice &amp; People</span>
+              <h3>STUDIO</h3>
             </a>
           </div>
         </div>
@@ -849,7 +722,7 @@
       <section class="page-banner banner-studio">
         <div class="container">
           <span class="eyebrow">Studio · Profile, Trajectory &amp; Collaborators</span>
-          <h1 class="section-title studio-banner-title">Melipop <span class="studio-banner-sub">DESIGN LAB</span></h1>
+          <h1 class="section-title studio-banner-title">${renderSketchTitle('Make. Play. Transform.', 'STUDIO')}</h1>
           <p class="section-lead">Founded by Melicia Planchart — architect, computational designer, and educator.</p>
         </div>
       </section>
@@ -1569,13 +1442,20 @@
 
   // Keep header visible while pointer or keyboard focus is inside it; hide after idle once left
   if (siteHeaderEl) {
-    siteHeaderEl.addEventListener('pointerenter', () => {
+    siteHeaderEl.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
       headerPinned = true;
       showHeader(0);
     });
-    siteHeaderEl.addEventListener('pointerleave', () => {
+    siteHeaderEl.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
       headerPinned = false;
       showHeader(2000);
+    });
+    siteHeaderEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        showHeader(4500);
+      }
     });
     siteHeaderEl.addEventListener('focusin', () => {
       headerPinned = true;
@@ -1587,9 +1467,19 @@
         showHeader(2000);
       }
     });
+    siteHeaderEl.addEventListener('click', (e) => {
+      if (e.target.closest('a[data-nav]')) {
+        headerPinned = false;
+        showHeader(1200);
+      }
+    });
   }
 
-  // Allow revealing the header anytime by moving cursor to the top edge or scrolling up, then hiding when idle
+  // Allow revealing the header anytime:
+  // - Desktop: moving cursor to top edge (or hovering hero)
+  // - Mobile vertical right rail: tapping/touching near the right edge or scrolling up
+  const isMobileMenuLayout = () => window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+
   let lastGlobalX = null;
   let lastGlobalY = null;
   window.addEventListener(
@@ -1599,8 +1489,24 @@
       if (e.clientX === lastGlobalX && e.clientY === lastGlobalY) return;
       lastGlobalX = e.clientX;
       lastGlobalY = e.clientY;
-      if (e.clientY <= 72) {
+      if (isMobileMenuLayout()) {
+        if (e.clientX >= window.innerWidth - 72) {
+          showHeader(2000);
+        }
+      } else if (e.clientY <= 72) {
         showHeader(2000);
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!isMobileMenuLayout()) return;
+      if (siteHeaderEl && siteHeaderEl.contains(e.target)) return;
+      if (e.clientX >= window.innerWidth - 56) {
+        showHeader(4500);
       }
     },
     { passive: true }
@@ -1612,7 +1518,7 @@
     () => {
       const currentY = window.scrollY;
       if (currentY < lastScrollY - 12 && currentY > 40) {
-        showHeader(2500);
+        showHeader(isMobileMenuLayout() ? 3500 : 2500);
       }
       lastScrollY = currentY;
     },
@@ -1659,10 +1565,11 @@
     });
   }
 
-  // Keep --header-height synced with the actual DOM header height
+  // Keep --header-height synced with the actual DOM header height (0 on mobile where menu is a right-side rail)
   function syncHeaderHeight() {
     if (!siteHeaderEl) return;
-    document.documentElement.style.setProperty('--header-height', `${siteHeaderEl.offsetHeight}px`);
+    const h = isMobileMenuLayout() ? 0 : siteHeaderEl.offsetHeight;
+    document.documentElement.style.setProperty('--header-height', `${h}px`);
   }
   syncHeaderHeight();
   window.addEventListener('resize', syncHeaderHeight);
