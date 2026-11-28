@@ -29,15 +29,41 @@
     homeCategory: 'ALL',
     studentScale: 'ALL',
     activeModalProject: null,
-    heroSlide: 0,
   };
 
-  let heroCarouselTimer = null;
+  let tvBarsIdleTimer = null;
+  let headerIdleTimer = null;
+  let headerPinned = false;
 
-  function stopHeroCarousel() {
-    if (heroCarouselTimer) {
-      clearInterval(heroCarouselTimer);
-      heroCarouselTimer = null;
+  function clearTvBarsIdleTimer() {
+    if (tvBarsIdleTimer) {
+      clearTimeout(tvBarsIdleTimer);
+      tvBarsIdleTimer = null;
+    }
+  }
+
+  function clearHeaderIdleTimer() {
+    if (headerIdleTimer) {
+      clearTimeout(headerIdleTimer);
+      headerIdleTimer = null;
+    }
+  }
+
+  const siteHeaderEl = document.getElementById('site-header');
+
+  function hideHeader() {
+    clearHeaderIdleTimer();
+    if (!siteHeaderEl) return;
+    if (headerPinned || navEl.classList.contains('is-open')) return;
+    siteHeaderEl.classList.add('is-hidden');
+  }
+
+  function showHeader(idleMs = 2000) {
+    if (!siteHeaderEl) return;
+    siteHeaderEl.classList.remove('is-hidden');
+    clearHeaderIdleTimer();
+    if (idleMs > 0 && !headerPinned && !navEl.classList.contains('is-open')) {
+      headerIdleTimer = setTimeout(hideHeader, idleMs);
     }
   }
 
@@ -91,7 +117,6 @@
   function renderProjectCard(project) {
     const scaleInfo = DATA.scales.find((s) => s.id === project.scale);
     const scaleLabel = scaleInfo ? scaleInfo.label : '';
-    const photoCount = project.images && project.images.length > 1 ? project.images.length : 0;
     return `
       <button type="button" class="project-card" data-open-project="${escapeHtml(project.id)}">
         <div class="project-card-scale-bar" data-scale="${escapeHtml(project.scale)}">
@@ -100,129 +125,284 @@
         </div>
         <div class="project-card-media">
           ${renderMedia(project)}
-          ${photoCount ? `<span class="media-count-pill">${photoCount} images</span>` : ''}
         </div>
         <div class="project-card-body">
-          <div class="project-card-meta-row">
-            <span class="project-card-sub">${escapeHtml(project.subcategory)}</span>
-            <span class="project-card-year">${escapeHtml(project.year)}</span>
-          </div>
           <h3 class="project-card-title">${escapeHtml(project.title)}</h3>
-          <p class="project-card-context">${escapeHtml(project.studio)}${project.collaborators && project.collaborators !== project.studio ? ' · ' + escapeHtml(project.collaborators) : ''}</p>
-          <div class="project-card-footer">
-            <span>${escapeHtml(project.role)}</span>
-            <span>View →</span>
-          </div>
+          <span class="project-card-sub">${escapeHtml(project.subcategory)}</span>
         </div>
       </button>
     `;
   }
 
   /* ------------------------------------------------------------------------
-     SHARED HERO BANNER & ZOOM-IN SCALE STRIP (Used by Home & Work)
+     SHARED HERO BANNER — ARCHITECTURAL MATERIAL BANDS + HANDMADE PAPER STAMPS
      ------------------------------------------------------------------------ */
-  function renderHeroBanner({ titleHtml, subtitleText, extraHtml = '', heroClass = '' }) {
-    const slides = DATA.heroCarousel || [];
-    const activeIndex = slides.length ? state.heroSlide % slides.length : 0;
-    const activeSlide = slides[activeIndex];
+  function seededNoise(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+
+  function buildHandmadeStampPath(w, h, seed) {
+    const rand = seededNoise(seed);
+    const pad = 10;
+    const x0 = pad;
+    const y0 = pad;
+    const x1 = w - pad;
+    const y1 = h - pad;
+    const step = 15;
+    const j = (amt) => (rand() - 0.5) * amt;
+
+    const parts = [`M ${(x0 + j(1.6)).toFixed(1)} ${(y0 + j(1.6)).toFixed(1)}`];
+
+    // Top edge (left -> right) with imperfect handmade perforation notches
+    const cols = Math.max(5, Math.round((x1 - x0) / step));
+    const dx = (x1 - x0) / cols;
+    for (let i = 0; i < cols; i++) {
+      const sx = x0 + i * dx;
+      const ex = sx + dx;
+      const mx = (sx + ex) / 2 + j(1.4);
+      const r = 3.8 + rand() * 1.4;
+      const n1 = mx - r;
+      const n2 = mx + r;
+      const depth = y0 + 3.4 + rand() * 1.7;
+      parts.push(`L ${n1.toFixed(1)} ${(y0 + j(1.2)).toFixed(1)}`);
+      parts.push(`Q ${mx.toFixed(1)} ${depth.toFixed(1)} ${n2.toFixed(1)} ${(y0 + j(1.2)).toFixed(1)}`);
+      parts.push(`L ${(ex + j(0.8)).toFixed(1)} ${(y0 + j(1.3)).toFixed(1)}`);
+    }
+
+    // Right edge (top -> bottom)
+    const rows = Math.max(6, Math.round((y1 - y0) / step));
+    const dy = (y1 - y0) / rows;
+    for (let i = 0; i < rows; i++) {
+      const sy = y0 + i * dy;
+      const ey = sy + dy;
+      const my = (sy + ey) / 2 + j(1.4);
+      const r = 3.8 + rand() * 1.4;
+      const n1 = my - r;
+      const n2 = my + r;
+      const depth = x1 - 3.4 - rand() * 1.7;
+      parts.push(`L ${(x1 + j(1.2)).toFixed(1)} ${n1.toFixed(1)}`);
+      parts.push(`Q ${depth.toFixed(1)} ${my.toFixed(1)} ${(x1 + j(1.2)).toFixed(1)} ${n2.toFixed(1)}`);
+      parts.push(`L ${(x1 + j(1.3)).toFixed(1)} ${(ey + j(0.8)).toFixed(1)}`);
+    }
+
+    // Bottom edge (right -> left)
+    for (let i = cols - 1; i >= 0; i--) {
+      const ex = x0 + i * dx;
+      const sx = ex + dx;
+      const mx = (sx + ex) / 2 + j(1.4);
+      const r = 3.8 + rand() * 1.4;
+      const n1 = mx + r;
+      const n2 = mx - r;
+      const depth = y1 - 3.4 - rand() * 1.7;
+      parts.push(`L ${n1.toFixed(1)} ${(y1 + j(1.2)).toFixed(1)}`);
+      parts.push(`Q ${mx.toFixed(1)} ${depth.toFixed(1)} ${n2.toFixed(1)} ${(y1 + j(1.2)).toFixed(1)}`);
+      parts.push(`L ${(ex + j(0.8)).toFixed(1)} ${(y1 + j(1.3)).toFixed(1)}`);
+    }
+
+    // Left edge (bottom -> top)
+    for (let i = rows - 1; i >= 0; i--) {
+      const ey = y0 + i * dy;
+      const sy = ey + dy;
+      const my = (sy + ey) / 2 + j(1.4);
+      const r = 3.8 + rand() * 1.4;
+      const n1 = my + r;
+      const n2 = my - r;
+      const depth = x0 + 3.4 + rand() * 1.7;
+      parts.push(`L ${(x0 + j(1.2)).toFixed(1)} ${n1.toFixed(1)}`);
+      parts.push(`Q ${depth.toFixed(1)} ${my.toFixed(1)} ${(x0 + j(1.2)).toFixed(1)} ${n2.toFixed(1)}`);
+      parts.push(`L ${(x0 + j(1.3)).toFixed(1)} ${(ey + j(0.8)).toFixed(1)}`);
+    }
+
+    parts.push('Z');
+    return parts.join(' ');
+  }
+
+  function buildIrregularHatchLines(w, h, seed) {
+    const rand = seededNoise(seed + 77);
+    const strokes = [];
+
+    // Primary irregular hand-drawn diagonal fineliner hatch strokes
+    let offset = -h * 0.4;
+    while (offset < w + h * 0.45) {
+      const gap = 4.4 + rand() * 3.4;
+      offset += gap;
+      const x1 = offset - 12 + (rand() - 0.5) * 3.5;
+      const y1 = 18 + (rand() - 0.5) * 4;
+      const slant = 64 + (rand() - 0.5) * 14;
+      const x2 = x1 - slant;
+      const y2 = h - 18 + (rand() - 0.5) * 4;
+      const cx = (x1 + x2) / 2 + (rand() - 0.5) * 5.5;
+      const cy = (y1 + y2) / 2 + (rand() - 0.5) * 4.5;
+      const sw = (0.85 + rand() * 0.7).toFixed(2);
+      const op = (0.68 + rand() * 0.28).toFixed(2);
+      strokes.push(
+        `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#3B0A4A" stroke-width="${sw}" stroke-linecap="round" opacity="${op}" fill="none" />`
+      );
+    }
+
+    // Secondary looser hand cross-hatch strokes for organic architectural sketch density
+    let crossOffset = -h * 0.2;
+    while (crossOffset < w + h * 0.35) {
+      crossOffset += 11 + rand() * 9;
+      const x1 = crossOffset + (rand() - 0.5) * 4;
+      const y1 = 24 + rand() * 24;
+      const len = 42 + rand() * 52;
+      const x2 = x1 + len * (0.55 + rand() * 0.25);
+      const y2 = y1 + len * (0.65 + rand() * 0.2);
+      const cx = (x1 + x2) / 2 + (rand() - 0.5) * 5;
+      const cy = (y1 + y2) / 2 + (rand() - 0.5) * 5;
+      const sw = (0.65 + rand() * 0.45).toFixed(2);
+      const op = (0.34 + rand() * 0.26).toFixed(2);
+      strokes.push(
+        `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#3B0A4A" stroke-width="${sw}" stroke-linecap="round" opacity="${op}" fill="none" />`
+      );
+    }
+
+    return strokes.join('');
+  }
+
+  function renderCutoutScaleLetter(scaleId) {
+    const specs = {
+      S: {
+        w: 132,
+        h: 152,
+        seed: 109,
+        paths: [
+          'M 95,54 C 91,37 78,32 63,33 C 45,33 34,43 35,58 C 35,71 47,77 63,81 C 77,84 83,88 83,96 C 83,103 75,107 64,107 C 53,107 45,101 41,93 L 30,100 C 35,113 49,120 66,119 C 87,119 99,109 98,93 C 98,79 87,71 70,67 C 56,64 50,61 51,54 C 51,48 57,45 65,45 C 74,45 80,49 84,57 Z',
+        ],
+      },
+      M: {
+        w: 132,
+        h: 152,
+        seed: 217,
+        paths: [
+          'M 25,118 Q 26,77 27,36 Q 36,35 45,36 Q 55,59 66,83 Q 77,59 87,36 Q 96,35 105,36 Q 106,77 107,118 Q 99,117 91,118 Q 90,91 90,64 Q 80,85 71,106 Q 66,105 61,106 Q 51,85 42,65 Q 41,92 41,118 Q 33,117 25,118 Z',
+        ],
+      },
+      L: {
+        w: 132,
+        h: 152,
+        seed: 331,
+        paths: [
+          'M 38,35 Q 48,34 57,35 Q 56,69 57,102 Q 77,101 98,102 Q 98,110 97,118 Q 67,119 37,118 Q 38,76 38,35 Z',
+        ],
+      },
+      XL: {
+        w: 162,
+        h: 152,
+        seed: 449,
+        paths: [
+          'M 24,37 Q 33,36 42,37 Q 48,50 54,64 Q 60,50 67,37 Q 75,36 83,37 Q 73,56 64,75 Q 75,95 85,116 Q 76,117 67,116 Q 60,101 53,87 Q 46,101 39,116 Q 31,117 23,116 Q 33,95 43,75 Q 33,56 24,37 Z',
+          'M 93,37 Q 101,36 109,37 Q 108,70 109,102 Q 123,101 138,102 Q 138,109 137,117 Q 115,117 92,116 Q 93,76 93,37 Z',
+        ],
+      },
+    };
+
+    const cfg = specs[scaleId] || specs.S;
+    const stampPath = buildHandmadeStampPath(cfg.w, cfg.h, cfg.seed);
+    const hatchMarkup = buildIrregularHatchLines(cfg.w, cfg.h, cfg.seed);
+    const clipId = `stamp-letter-clip-${scaleId}`;
+    const fw = cfg.w - 22;
+    const fh = cfg.h - 22;
+
+    const clipPaths = cfg.paths.map((d) => `<path d="${d}" />`).join('');
+    const outlinePaths = cfg.paths
+      .map(
+        (d) => `
+          <path d="${d}" fill="none" stroke="#3B0A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="${d}" transform="translate(1.25 -0.95)" fill="none" stroke="#3B0A4A" stroke-width="1" stroke-opacity="0.55" stroke-dasharray="20 3 11 2" stroke-linejoin="round" stroke-linecap="round" />
+        `
+      )
+      .join('');
 
     return `
-      <section class="hero ${slides.length ? 'hero--carousel' : ''} ${heroClass}" aria-roledescription="carousel" aria-label="Featured project highlights">
-        ${
-          slides.length
-            ? `
-          <div class="hero-carousel-bg" aria-hidden="true">
-            ${slides
-              .map(
-                (slide, i) => `
-              <div class="hero-slide ${i === activeIndex ? 'is-active' : ''}" data-hero-slide="${i}">
-                ${
-                  slide.image
-                    ? `<img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt || slide.caption)}" />`
-                    : ART.getArtworkSVG(slide.motif || 'bipv', slide.scale || 'XL').replace(
-                        '<svg ',
-                        '<svg preserveAspectRatio="xMidYMid slice" '
-                      )
-                }
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-          <div class="hero-scrim" aria-hidden="true"></div>
-        `
-            : ''
-        }
-        <div class="container hero-grid">
-          <div class="hero-lockup">
-            ${titleHtml}
-            <p class="hero-discipline" aria-label="${escapeHtml(subtitleText)}">
-              ${Array.from(subtitleText)
-                .map((ch) => (ch === ' ' ? '<span aria-hidden="true">&nbsp;</span>' : `<span aria-hidden="true">${escapeHtml(ch)}</span>`))
-                .join('')}
-            </p>
-            ${extraHtml}
-          </div>
-        </div>
-        ${
-          slides.length
-            ? `
-          <div class="hero-carousel-bar">
-            <div class="container hero-carousel-bar-inner">
-              <button type="button" class="hero-caption-btn" id="hero-caption-btn" data-open-project="${escapeHtml(activeSlide.projectId)}">
-                <span class="hero-slide-counter" id="hero-slide-counter">0${activeIndex + 1} / 0${slides.length}</span>
-                <span class="hero-slide-title" id="hero-slide-title">${escapeHtml(activeSlide.caption)}</span>
-                <span class="hero-slide-cat" id="hero-slide-cat">${escapeHtml(activeSlide.category)}</span>
-              </button>
-              <div class="hero-carousel-controls">
-                <div class="hero-dots" role="tablist" aria-label="Choose hero slide">
-                  ${slides
-                    .map(
-                      (slide, i) => `
-                    <button type="button" role="tab" class="hero-dot ${i === activeIndex ? 'is-active' : ''}" data-hero-dot="${i}" aria-selected="${i === activeIndex}" aria-label="Slide ${i + 1}: ${escapeHtml(slide.caption)}"></button>
-                  `
-                    )
-                    .join('')}
-                </div>
-                <div class="hero-arrows">
-                  <button type="button" class="hero-arrow" id="hero-prev" aria-label="Previous background image">←</button>
-                  <button type="button" class="hero-arrow" id="hero-next" aria-label="Next background image">→</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `
-            : ''
-        }
-      </section>
+      <svg class="cutout-letter-svg cutout-letter--${escapeHtml(scaleId)}" viewBox="0 0 ${cfg.w} ${cfg.h}" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="${clipId}">
+            ${clipPaths}
+          </clipPath>
+        </defs>
+        <!-- Imperfect handmade perforated paper stamp -->
+        <path class="stamp-paper-body" d="${stampPath}" fill="#FAF8F2" stroke="#DFD7E3" stroke-width="1.35" stroke-linejoin="round" />
+        <!-- Hand-drawn wobbly fineliner inner stamp frame with subtle corner overshoots -->
+        <path d="M 19,22 Q ${(cfg.w / 2).toFixed(0)},20 ${(cfg.w - 19).toFixed(0)},22" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
+        <path d="M ${(cfg.w - 21).toFixed(0)},19 Q ${(cfg.w - 20).toFixed(0)},${(cfg.h / 2).toFixed(0)} ${(cfg.w - 22).toFixed(0)},${(cfg.h - 19).toFixed(0)}" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
+        <path d="M ${(cfg.w - 19).toFixed(0)},${(cfg.h - 21).toFixed(0)} Q ${(cfg.w / 2).toFixed(0)},${(cfg.h - 20).toFixed(0)} 19,${(cfg.h - 22).toFixed(0)}" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
+        <path d="M 21,${(cfg.h - 19).toFixed(0)} Q 20,${(cfg.h / 2).toFixed(0)} 22,19" stroke="#3B0A4A" stroke-width="1.15" stroke-opacity="0.42" stroke-linecap="round" fill="none" />
+        <rect x="23" y="23" width="${fw - 2}" height="${fh - 2}" fill="none" stroke="#3B0A4A" stroke-width="0.55" stroke-opacity="0.16" stroke-dasharray="4 5" />
+        <!-- Irregular hand-drawn fineliner inner hatch clipped inside the letter -->
+        <g clip-path="url(#${clipId})">
+          ${hatchMarkup}
+        </g>
+        <!-- Hand-drawn fineliner letter contour (primary + loose sketch pass) -->
+        ${outlinePaths}
+      </svg>
     `;
   }
 
-  function renderScaleStrip(activeScale) {
-    const scaleCounts = DATA.scales.map((s) => ({
-      ...s,
-      count: DATA.projects.filter((p) => p.scale === s.id).length,
-    }));
-
+  function renderHeroBanner({ titleHtml, subtitleText, activeScale = 'ALL', extraHtml = '', heroClass = '' }) {
     return `
-      <!-- S / M / L / XL Zoom-In Colour Slider Strip -->
-      <section class="scale-strip" aria-label="Filter projects by Scale">
-        ${scaleCounts
-          .map(
-            (s) => `
-          <button type="button" class="scale-strip-item ${activeScale === s.id ? 'is-selected' : ''}" data-scale="${s.id}" aria-pressed="${activeScale === s.id}">
-            <span class="scale-letter">${s.id}</span>
-            <div class="scale-strip-meta">
-              <div class="scale-strip-head">
-                <strong>${escapeHtml(s.label)}</strong>
-                <span class="scale-strip-count">${s.count} PROJECTS</span>
-              </div>
-              <span class="scale-strip-desc">${escapeHtml(s.shortDesc)}</span>
+      <section class="hero hero--tv hero--materials ${heroClass}" aria-label="Scale navigation and studio banner">
+        <div class="tv-bars-stage" role="group" aria-label="Filter projects by Scale">
+          ${DATA.scales
+            .map(
+              (s, idx) => `
+            <button
+              type="button"
+              class="tv-bar ${activeScale === s.id ? 'is-selected' : ''}"
+              data-scale="${s.id}"
+              style="--bar-index: ${idx};"
+              aria-pressed="${activeScale === s.id}"
+            >
+              <span class="material-surface" aria-hidden="true"></span>
+              <span class="fabric-grain-overlay" aria-hidden="true"></span>
+              <span class="tv-bar-sheen" aria-hidden="true"></span>
+              <span class="tv-bar-content">
+                <span class="tv-bar-letter" aria-label="${s.id}">
+                  ${renderCutoutScaleLetter(s.id)}
+                </span>
+                <span class="tv-bar-meta">
+                  <strong class="tv-bar-title">${escapeHtml(s.label)}</strong>
+                  <span class="tv-bar-desc">${escapeHtml(s.shortDesc)}</span>
+                  <span class="tv-bar-touch-cta" aria-hidden="true">Explore ${s.id} →</span>
+                </span>
+              </span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+
+        <div class="fabric-drape-overlay" aria-hidden="true"></div>
+
+        <div class="hero-overlay">
+          <div class="hero-station-id">
+            <div class="hero-lockup">
+              ${titleHtml}
+              <p class="hero-discipline" aria-label="${escapeHtml(subtitleText)}">
+                ${Array.from(subtitleText)
+                  .map((ch) => (ch === ' ' ? '<span aria-hidden="true">&nbsp;</span>' : `<span aria-hidden="true">${escapeHtml(ch)}</span>`))
+                  .join('')}
+              </p>
             </div>
-          </button>
-        `
-          )
-          .join('')}
+          </div>
+          ${extraHtml ? `<div class="hero-extra-slot">${extraHtml}</div>` : ''}
+        </div>
+
+        <!-- Classic TV Color Sub-Bar in Brand Palette -->
+        <div class="tv-smpte-bottom" aria-hidden="true">
+          <div class="tv-smpte-castles">
+            <span class="smpte-xl"></span>
+            <span class="smpte-l"></span>
+            <span class="smpte-m"></span>
+            <span class="smpte-s"></span>
+          </div>
+        </div>
       </section>
     `;
   }
@@ -292,12 +472,11 @@
       ${renderHeroBanner({
         titleHtml: '<h1 class="hero-title">Melipop</h1>',
         subtitleText: DATA.brand.discipline,
+        activeScale: state.homeScale,
       })}
 
-      ${renderScaleStrip(state.homeScale)}
-
       <!-- Interactive Featured & Scale-Filtered Project Grid -->
-      <section class="section">
+      <section class="section reveal-on-scroll" id="featured-projects-section">
         <div class="container" id="home-projects-container">
           ${renderHomeProjectsBlock(state.homeScale, state.homeCategory)}
         </div>
@@ -363,13 +542,12 @@
       ${renderHeroBanner({
         titleHtml: '<h1 class="hero-title hero-title--work">Projects &amp; Research</h1>',
         subtitleText: 'Work · Scale · Research · Teaching',
+        activeScale: isResearch ? 'NONE' : state.scaleFilter,
         extraHtml: workTabsHtml,
         heroClass: 'hero--work',
       })}
 
-      ${renderScaleStrip(isResearch ? 'NONE' : state.scaleFilter)}
-
-      <section class="section">
+      <section class="section reveal-on-scroll" id="work-projects-section">
         <div class="container" id="work-content-container">
           ${isResearch ? renderResearchAndTeaching() : renderProjectsByScale()}
         </div>
@@ -1072,7 +1250,7 @@
   }
 
   function render() {
-    stopHeroCarousel();
+    clearTvBarsIdleTimer();
     updateActiveNav();
     if (state.view === 'work') {
       mainEl.innerHTML = renderWork();
@@ -1087,144 +1265,160 @@
     bindViewEvents();
   }
 
-  function initHeroCarousel() {
-    const slides = DATA.heroCarousel || [];
-    const heroEl = mainEl.querySelector('.hero--carousel');
-    if (!heroEl || slides.length < 2) return;
+  function initTvBarsHero() {
+    const heroEl = mainEl.querySelector('.hero--tv');
+    const stageEl = heroEl ? heroEl.querySelector('.tv-bars-stage') : null;
+    if (!heroEl || !stageEl) return;
 
-    const slideEls = heroEl.querySelectorAll('[data-hero-slide]');
-    const dotEls = heroEl.querySelectorAll('[data-hero-dot]');
-    const captionBtn = document.getElementById('hero-caption-btn');
-    const counterEl = document.getElementById('hero-slide-counter');
-    const titleEl = document.getElementById('hero-slide-title');
-    const catEl = document.getElementById('hero-slide-cat');
-    const prevBtn = document.getElementById('hero-prev');
-    const nextBtn = document.getElementById('hero-next');
+    const bars = Array.from(stageEl.querySelectorAll('.tv-bar[data-scale]'));
+    const MOUSE_IDLE_MS = 2000;
+    const TOUCH_IDLE_MS = 4500;
+    let lastX = null;
+    let lastY = null;
+    let lastPointerType = 'mouse';
 
-    function goTo(index) {
-      state.heroSlide = (index + slides.length) % slides.length;
-      const current = slides[state.heroSlide];
+    const updateHomeGrid = (scale, category) => {
+      const container = document.getElementById('home-projects-container');
+      if (!container) return;
+      container.innerHTML = renderHomeProjectsBlock(scale, category);
+      applyBrandFont(container);
+      bindProjectCardClicks(container);
+      bindHomeFilterButtons(container);
+    };
 
-      slideEls.forEach((el, i) => {
-        el.classList.toggle('is-active', i === state.heroSlide);
+    const scrollToProjectsSection = (sectionId) => {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      target.classList.add('is-visible');
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
-      dotEls.forEach((dot, i) => {
-        const active = i === state.heroSlide;
-        dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-selected', String(active));
-      });
-      if (captionBtn) captionBtn.dataset.openProject = current.projectId;
-      if (counterEl) counterEl.textContent = `0${state.heroSlide + 1} / 0${slides.length}`;
-      if (titleEl) titleEl.textContent = current.caption;
-      if (catEl) catEl.textContent = current.category;
-    }
+    };
 
-    function startAutoplay() {
-      stopHeroCarousel();
-      heroCarouselTimer = setInterval(() => {
-        if (document.hidden || !modalBackdrop.hidden) return;
-        goTo(state.heroSlide + 1);
-      }, 5500);
-    }
+    const resetToInitial = (keepHeaderVisible = false) => {
+      clearTvBarsIdleTimer();
+      heroEl.classList.remove('is-bars-active');
+      bars.forEach((b) => b.classList.remove('is-hovered'));
+      if (!keepHeaderVisible) {
+        hideHeader();
+      }
+    };
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        goTo(state.heroSlide - 1);
-        startAutoplay();
+    const activateBar = (bar, idleMs) => {
+      heroEl.classList.add('is-bars-active');
+      bars.forEach((b) => b.classList.toggle('is-hovered', b === bar));
+      showHeader(idleMs || 0);
+      clearTvBarsIdleTimer();
+      if (idleMs) {
+        tvBarsIdleTimer = setTimeout(resetToInitial, idleMs);
+      }
+    };
+
+    const isTouchInteraction = () =>
+      lastPointerType === 'touch' ||
+      lastPointerType === 'pen' ||
+      (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches);
+
+    const navigateToScale = (scaleId) => {
+      resetToInitial();
+      if (state.view === 'home') {
+        state.homeScale = scaleId;
+        state.homeCategory = 'ALL';
+        bars.forEach((el) => {
+          const selected = el.dataset.scale === state.homeScale;
+          el.classList.toggle('is-selected', selected);
+          el.setAttribute('aria-pressed', String(selected));
+        });
+        updateHomeGrid(state.homeScale, state.homeCategory);
+        scrollToProjectsSection('featured-projects-section');
+      } else if (state.view === 'work') {
+        state.workTab = 'projects';
+        state.scaleFilter = scaleId;
+        state.workCategory = 'ALL';
+        render();
+        scrollToProjectsSection('work-projects-section');
+      }
+    };
+
+    bars.forEach((item) => {
+      const scaleId = item.dataset.scale;
+
+      item.addEventListener('pointerdown', (e) => {
+        lastPointerType = e.pointerType || 'mouse';
       });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        goTo(state.heroSlide + 1);
-        startAutoplay();
+
+      item.addEventListener('pointerenter', (e) => {
+        lastPointerType = e.pointerType || 'mouse';
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        activateBar(item, MOUSE_IDLE_MS);
       });
-    }
-    dotEls.forEach((dot) => {
-      dot.addEventListener('click', () => {
-        goTo(Number(dot.dataset.heroDot));
-        startAutoplay();
+
+      item.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
+        if (e.clientX === lastX && e.clientY === lastY) return;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        activateBar(item, MOUSE_IDLE_MS);
+      });
+
+      item.addEventListener('focus', () => {
+        if (item.matches(':focus-visible')) {
+          activateBar(item, 0);
+        }
+      });
+
+      item.addEventListener('click', () => {
+        // On touch devices (mobile & tablets): 1st tap previews with zoom-slider, 2nd tap navigates to filtered projects
+        if (isTouchInteraction()) {
+          const alreadyExpanded = heroEl.classList.contains('is-bars-active') && item.classList.contains('is-hovered');
+          if (!alreadyExpanded) {
+            activateBar(item, TOUCH_IDLE_MS);
+            return;
+          }
+        }
+        item.blur();
+        navigateToScale(scaleId);
       });
     });
 
-    heroEl.addEventListener('mouseenter', stopHeroCarousel);
-    heroEl.addEventListener('mouseleave', startAutoplay);
-    heroEl.addEventListener('focusin', stopHeroCarousel);
-    heroEl.addEventListener('focusout', startAutoplay);
+    // Also show header when hovering/tapping anywhere on the hero banner (e.g. mobile stamp or work tabs)
+    heroEl.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
+      showHeader(MOUSE_IDLE_MS);
+    });
+    heroEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        showHeader(TOUCH_IDLE_MS);
+      }
+    });
 
-    // Sync hero banner image & live-filter project cards when hovering or clicking S / M / L / XL scale bar
-    const scaleStripEl = mainEl.querySelector('.scale-strip');
-    if (scaleStripEl) {
-      const updateHomeGrid = (previewScale, previewCategory) => {
-        const container = document.getElementById('home-projects-container');
-        if (!container) return;
-        container.innerHTML = renderHomeProjectsBlock(previewScale, previewCategory);
-        applyBrandFont(container);
-        bindProjectCardClicks(container);
-        bindHomeFilterButtons(container);
-      };
+    stageEl.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
+      lastX = null;
+      lastY = null;
+      const movingToHeader = Boolean(siteHeaderEl && e.relatedTarget && siteHeaderEl.contains(e.relatedTarget));
+      resetToInitial(movingToHeader);
+    });
 
-      const updateWorkGrid = (previewScale, previewCategory) => {
-        const container = document.getElementById('work-content-container');
-        if (!container || state.workTab === 'research') return;
-        const prevScale = state.scaleFilter;
-        const prevCat = state.workCategory;
-        state.scaleFilter = previewScale;
-        state.workCategory = previewCategory;
-        container.innerHTML = renderProjectsByScale();
-        state.scaleFilter = prevScale;
-        state.workCategory = prevCat;
-        applyBrandFont(container);
-        bindProjectCardClicks(container);
-        bindWorkFilterButtons(container);
-      };
+    stageEl.addEventListener('focusout', (e) => {
+      if (!stageEl.contains(e.relatedTarget)) {
+        resetToInitial();
+      }
+    });
 
-      scaleStripEl.querySelectorAll('.scale-strip-item[data-scale]').forEach((item) => {
-        const scaleId = item.dataset.scale;
-        const activateScalePreview = () => {
-          const targetIdx = slides.findIndex((s) => s.scale === scaleId);
-          if (targetIdx !== -1) {
-            stopHeroCarousel();
-            goTo(targetIdx);
-          }
-          if (state.view === 'home') {
-            updateHomeGrid(scaleId, scaleId === state.homeScale ? state.homeCategory : 'ALL');
-          } else if (state.view === 'work' && state.workTab === 'projects') {
-            updateWorkGrid(scaleId, scaleId === state.scaleFilter ? state.workCategory : 'ALL');
-          }
-        };
-
-        item.addEventListener('mouseenter', activateScalePreview);
-        item.addEventListener('focus', activateScalePreview);
-        item.addEventListener('click', () => {
-          if (state.view === 'home') {
-            state.homeScale = state.homeScale === scaleId ? 'ALL' : scaleId;
-            state.homeCategory = 'ALL';
-            scaleStripEl.querySelectorAll('.scale-strip-item[data-scale]').forEach((el) => {
-              const selected = el.dataset.scale === state.homeScale;
-              el.classList.toggle('is-selected', selected);
-              el.setAttribute('aria-pressed', String(selected));
-            });
-            updateHomeGrid(state.homeScale, state.homeCategory);
-          } else if (state.view === 'work') {
-            state.workTab = 'projects';
-            state.scaleFilter = state.scaleFilter === scaleId ? 'ALL' : scaleId;
-            state.workCategory = 'ALL';
-            render();
-          }
-        });
-      });
-
-      scaleStripEl.addEventListener('mouseleave', () => {
-        if (state.view === 'home') {
-          updateHomeGrid(state.homeScale, state.homeCategory);
-        } else if (state.view === 'work' && state.workTab === 'projects') {
-          updateWorkGrid(state.scaleFilter, state.workCategory);
-        }
-        startAutoplay();
-      });
-    }
-
-    startAutoplay();
+    // Dismiss expanded touch bar if user taps outside the TV bars stage
+    const handleOutsideTouch = (e) => {
+      if (!heroEl.isConnected) {
+        document.removeEventListener('pointerdown', handleOutsideTouch);
+        return;
+      }
+      if (heroEl.classList.contains('is-bars-active') && !stageEl.contains(e.target)) {
+        resetToInitial();
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsideTouch);
   }
 
   function bindProjectCardClicks(root) {
@@ -1253,7 +1447,7 @@
       btn.addEventListener('click', () => {
         state.homeScale = 'ALL';
         state.homeCategory = 'ALL';
-        mainEl.querySelectorAll('.scale-strip-item[data-scale]').forEach((el) => {
+        mainEl.querySelectorAll('.tv-bar[data-scale]').forEach((el) => {
           el.classList.remove('is-selected');
           el.setAttribute('aria-pressed', 'false');
         });
@@ -1284,8 +1478,32 @@
     });
   }
 
+  function initScrollReveal() {
+    const sections = mainEl.querySelectorAll('.reveal-on-scroll');
+    if (!sections.length) return;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      sections.forEach((sec) => sec.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -40px 0px' }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+  }
+
   function bindViewEvents() {
-    initHeroCarousel();
+    initTvBarsHero();
+    initScrollReveal();
     bindProjectCardClicks(mainEl);
     bindHomeFilterButtons(mainEl);
     bindWorkFilterButtons(mainEl);
@@ -1342,7 +1560,64 @@
   menuToggle.addEventListener('click', () => {
     const open = navEl.classList.toggle('is-open');
     menuToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      showHeader(0);
+    } else {
+      showHeader(2000);
+    }
   });
+
+  // Keep header visible while pointer or keyboard focus is inside it; hide after idle once left
+  if (siteHeaderEl) {
+    siteHeaderEl.addEventListener('pointerenter', () => {
+      headerPinned = true;
+      showHeader(0);
+    });
+    siteHeaderEl.addEventListener('pointerleave', () => {
+      headerPinned = false;
+      showHeader(2000);
+    });
+    siteHeaderEl.addEventListener('focusin', () => {
+      headerPinned = true;
+      showHeader(0);
+    });
+    siteHeaderEl.addEventListener('focusout', (e) => {
+      if (!siteHeaderEl.contains(e.relatedTarget)) {
+        headerPinned = false;
+        showHeader(2000);
+      }
+    });
+  }
+
+  // Allow revealing the header anytime by moving cursor to the top edge or scrolling up, then hiding when idle
+  let lastGlobalX = null;
+  let lastGlobalY = null;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') return;
+      if (e.clientX === lastGlobalX && e.clientY === lastGlobalY) return;
+      lastGlobalX = e.clientX;
+      lastGlobalY = e.clientY;
+      if (e.clientY <= 72) {
+        showHeader(2000);
+      }
+    },
+    { passive: true }
+  );
+
+  let lastScrollY = window.scrollY;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const currentY = window.scrollY;
+      if (currentY < lastScrollY - 12 && currentY > 40) {
+        showHeader(2500);
+      }
+      lastScrollY = currentY;
+    },
+    { passive: true }
+  );
 
   modalClose.addEventListener('click', closeModal);
   modalBackdrop.addEventListener('click', (e) => {
@@ -1382,6 +1657,17 @@
       applyTheme(next);
       try { localStorage.setItem('melipop-theme', next); } catch {}
     });
+  }
+
+  // Keep --header-height synced with the actual DOM header height
+  function syncHeaderHeight() {
+    if (!siteHeaderEl) return;
+    document.documentElement.style.setProperty('--header-height', `${siteHeaderEl.offsetHeight}px`);
+  }
+  syncHeaderHeight();
+  window.addEventListener('resize', syncHeaderHeight);
+  if (typeof ResizeObserver !== 'undefined' && siteHeaderEl) {
+    new ResizeObserver(syncHeaderHeight).observe(siteHeaderEl);
   }
 
   // Set footer year, style header/footer brand word & boot
