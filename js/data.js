@@ -76,7 +76,7 @@ window.MELIPOP_DATA = {
       location: 'Location to confirm',
       role: 'Co-creator & Product Designer',
       studio: 'Feli & Meli',
-      collaborators: 'Feliciano & Melicia Planchart',
+      collaborators: 'Feliciano Palacios & Melicia Planchart',
       client: 'Feli & Meli',
       image: '',
       motif: 'balance',
@@ -378,7 +378,7 @@ window.MELIPOP_DATA = {
       location: 'Berlin, Germany',
       role: 'Interior Design, Custom-Made Furniture & Lighting Concept',
       studio: 'Melipop, +Espacio',
-      collaborators: 'Collaboration with Ana',
+      collaborators: 'Ana Palau (Founder & Director, +Espacio)',
       client: 'Private Residence · Savignyplatz (Kinderzimmer Federico)',
       image: 'assets/images/savignyplatz-loft.png',
       images: [
@@ -408,7 +408,7 @@ window.MELIPOP_DATA = {
       location: 'Berlin, Germany',
       role: 'Interior Design, Custom-Made Furniture & Lighting Concept',
       studio: 'Melipop, +Espacio',
-      collaborators: 'Collaboration with Ana',
+      collaborators: 'Ana Palau (Founder & Director, +Espacio)',
       client: 'Private Residence · Savignyplatz (Kinderzimmer Carlotta)',
       image: 'assets/images/savignyplatz-carlotta-render.png',
       images: [
@@ -502,7 +502,7 @@ window.MELIPOP_DATA = {
       location: 'Venezuela',
       role: 'Architect & Design Concept Development',
       studio: 'Melipop',
-      collaborators: 'Collaboration with Máxima',
+      collaborators: 'Máxima Duda',
       client: 'Magia Jumps',
       image: 'assets/images/magia-jumps-1.png',
       images: [
@@ -630,7 +630,7 @@ window.MELIPOP_DATA = {
       location: 'Venezuela',
       role: 'Interior & Spatial Designer, Lighting Designer & Furniture Consultant',
       studio: 'Melipop',
-      collaborators: 'Collaboration with Tomás · Original Architecture by Fruto Vivas',
+      collaborators: 'Tomás Mena · Original Architecture by Fruto Vivas',
       client: 'Private Residence',
       image: 'assets/images/fruto-vivas-deck.png',
       images: [
@@ -704,7 +704,7 @@ window.MELIPOP_DATA = {
       location: 'Berlin-Spandau, Germany',
       role: 'Architect, Interior Designer, Spatial Concept & Furniture Consultant',
       studio: 'Melipop',
-      collaborators: 'Collaboration with Claudia',
+      collaborators: 'Claudia Moccia',
       client: 'Private Residence',
       image: 'assets/images/spandau-renovation.png',
       images: [
@@ -716,13 +716,13 @@ window.MELIPOP_DATA = {
       story:
         'Comprehensive multi-level residential renovation of Casa K&B in Berlin-Spandau, reimagining circulation, kitchen, dining, living, and private bedroom zones across three storeys with clear spatial sequences and warm material contrasts.',
       process:
-        'Developed architectural programming, spatial concepts, and furniture layouts in collaboration with Claudia through 3D architectural section cutaways and furnished axonometric floor-plan models covering every level and room angle.',
+        'Developed architectural programming, spatial concepts, and furniture layouts in collaboration with Claudia Moccia through 3D architectural section cutaways and furnished axonometric floor-plan models covering every level and room angle.',
       outcome:
         'Cohesive three-level residential renovation blueprint aligning spatial flow, custom storage, kitchen ergonomics, and furniture selection.',
       highlights: [
         'Three-level 3D architectural section cutaway models',
         'Multi-angle furnished axonometrics for kitchen, living, and bedroom zones',
-        'Integrated architecture, spatial concept, and furniture consultation in collaboration with Claudia',
+        'Integrated architecture, spatial concept, and furniture consultation in collaboration with Claudia Moccia',
       ],
     },
     {
@@ -735,7 +735,7 @@ window.MELIPOP_DATA = {
       location: 'Los Chorros, Caracas, Venezuela',
       role: 'Architect Designer — Freelance Architect',
       studio: 'Melipop',
-      collaborators: 'Collaboration with Luis',
+      collaborators: 'Luis Lozada',
       client: 'Private Development',
       image: 'assets/images/los-chorros-1.png',
       images: [
@@ -1115,7 +1115,7 @@ window.MELIPOP_DATA = {
      ------------------------------------------------------------------------ */
   researchAndTeaching: {
     intro:
-      'This section belongs inside Work but is separate from the S / M / L / XL project filter because research and teaching are activities and methods rather than scales.',
+      'Applied and academic computational design research, studio teaching at FAU UCV, hands-on workshops, and publications bridging architecture, fabrication, and spatial play.',
     computationalResearch: {
       applied: {
         title: '1.1 Applied Research',
@@ -1202,7 +1202,7 @@ window.MELIPOP_DATA = {
      ------------------------------------------------------------------------ */
   shop: {
     intro:
-      'The shop presents products without turning the entire website into an online store. It can grow gradually as products become available.',
+      'Games, books, spatial objects, and small-batch editions crafted by Melipop and Feli & Meli.',
     items: [
       {
         id: 'shop-zooloriko',
@@ -1231,7 +1231,7 @@ window.MELIPOP_DATA = {
         category: 'Game',
         status: 'In Development · 2025–2026',
         motif: 'balance',
-        summary: 'Tactile balance and construction game created jointly by Feliciano and Melicia.',
+        summary: 'Tactile balance and construction game created jointly by Feliciano Palacios and Melicia Planchart.',
         details: 'Currently in prototyping and playtesting. Join the studio mailing list or inquire for the upcoming first edition.',
       },
       {
@@ -1266,7 +1266,7 @@ window.MELIPOP_DATA = {
       },
       {
         name: 'Feli & Meli',
-        role: 'Games and products created jointly by Feliciano and Melicia',
+        role: 'Games and products created jointly by Feliciano Palacios and Melicia Planchart',
       },
     ],
   },
@@ -1307,20 +1307,74 @@ window.MELIPOP_DATA = {
       },
     },
     creditsStatement:
-      'The practice brings together independent projects, collaborations and selected professional work developed by Melicia Planchart across studios, institutions and multidisciplinary teams. Every project credits the corresponding studio, institution and collaborators and identifies Melicia’s specific role.',
+      'Melipop brings together independent projects, collaborations and selected professional work developed by Melicia Planchart across studios, institutions and multidisciplinary teams. Every project credits the corresponding studio, institution and collaborators and identifies Melicia’s specific role.',
     collaborators: [
-      { name: 'Ana', context: "Savignyplatz Children's Rooms" },
-      { name: 'Tomás', context: 'Casa Bali' },
-      { name: 'Máxima', context: 'Magia Jumps Playground' },
-      { name: 'Claudia', context: 'Casa K&B' },
-      { name: 'Luis', context: 'Residential Complex in Los Chorros' },
-      { name: 'Feliciano', context: 'Feli & Meli · Palanca / PLANK' },
-      { name: 'ProDiseño', context: 'Object Design' },
-      { name: 'AVANCIS', context: 'DHL LEJ Parkhaus · glasstec live GLT' },
-      { name: 'LAB.PRO.FAB', context: 'Tiuna el Fuerte' },
-      { name: 'Glocalstudio', context: 'Las Isletas · Five Star Hotel' },
-      { name: 'FAU UCV', context: 'Design Education & Research' },
-      { name: 'TH OWL', context: 'M.Eng. Integrated Design' },
+      {
+        name: 'Ana Palau',
+        badge: 'Project Partner',
+        isPartner: true,
+        role: 'Founder & Director · +Espacio',
+        context: "Savignyplatz Children's Rooms",
+        scale: 'M',
+        projectId: 'apartment-savigny-platz-1',
+        type: 'person',
+      },
+      {
+        name: 'Feliciano Palacios',
+        badge: 'Project Partner',
+        isPartner: true,
+        role: 'Co-creator · Feli & Meli',
+        context: 'Palanca / PLANK',
+        scale: 'S',
+        projectId: 'palanca-plank',
+        type: 'person',
+      },
+      {
+        name: 'Tomás Mena',
+        badge: 'Project Partner',
+        isPartner: true,
+        role: '',
+        context: 'Casa Bali — Fruto Vivas Restoration',
+        scale: 'L',
+        projectId: 'house-restoration-fruto-vivas',
+        type: 'person',
+      },
+      {
+        name: 'Claudia Moccia',
+        badge: 'Project Partner',
+        isPartner: true,
+        role: '',
+        context: 'Casa K&B — Spandau Renovation',
+        scale: 'L',
+        projectId: 'house-renovation-spandau',
+        type: 'person',
+      },
+      {
+        name: 'Máxima Duda',
+        badge: 'Project Partner',
+        isPartner: true,
+        role: '',
+        context: 'Magia Jumps Recreational Park',
+        scale: 'M',
+        projectId: 'magia-jumps-playground',
+        type: 'person',
+      },
+      {
+        name: 'Luis Lozada',
+        badge: 'Project Partner',
+        isPartner: true,
+        role: '',
+        context: 'Los Chorros — Dwelling',
+        scale: 'L',
+        projectId: 'residential-complex-los-chorros',
+        type: 'person',
+      },
+      { name: 'ProDiseño', context: 'Object Design', projectId: 'chacao-drum-container', type: 'org' },
+      { name: 'AVANCIS', context: 'DHL LEJ Parkhaus · glasstec live GLT', projectId: 'dhl-lej-parkhaus', type: 'org' },
+      { name: 'LAB.PRO.FAB', context: 'Tiuna el Fuerte', projectId: 'tiuna-el-fuerte', type: 'org' },
+      { name: 'GLOCALSTUDIO', context: 'Las Isletas · Hotel ZRPV', projectId: 'las-isletas-sports-facilities', type: 'org' },
+      { name: 'FAU UCV', context: 'Design Education & Research', href: '#work/research', type: 'org' },
+      { name: 'TH-OWL', context: 'M.Eng. Integrated Design', href: '#work/research', type: 'org' },
     ],
     links: {
       cvUrl: '#studio/cv',

@@ -152,21 +152,50 @@
 
   let sketchTitleUid = 0;
 
-  function renderSketchTitle(label, scaleId) {
+  function renderSketchTitle(label, scaleId, options = {}) {
     const text = String(label || '').toUpperCase();
     const widthMap = {
       S: 344,
       M: 364,
       L: 492,
       XL: 440,
+      BADGE_S: 72,
+      BADGE_M: 86,
+      BADGE_L: 68,
+      BADGE_XL: 112,
       STUDIO: 796,
+      SHOP: 590,
+      EDITION: 310,
+      RESEARCH: 740,
+      PORTAL_WORK: 214,
+      PORTAL_SHOP: 204,
+      PORTAL_STUDIO: 274,
     };
-    const seedMap = { S: 131, M: 257, L: 389, XL: 521, STUDIO: 643 };
+    const seedMap = {
+      S: 131,
+      M: 257,
+      L: 389,
+      XL: 521,
+      BADGE_S: 149,
+      BADGE_M: 271,
+      BADGE_L: 401,
+      BADGE_XL: 541,
+      STUDIO: 643,
+      SHOP: 719,
+      EDITION: 811,
+      RESEARCH: 907,
+      PORTAL_WORK: 1013,
+      PORTAL_SHOP: 1129,
+      PORTAL_STUDIO: 1237,
+    };
+    const centered = Boolean(options.centered);
     const w = widthMap[scaleId] || Math.max(280, text.length * 40 + 40);
     const h = 82;
     const capY = 21;
     const baseY = 60;
-    const padX = 16;
+    const padX = centered ? 12 : 16;
+    const textX = centered ? w / 2 : padX;
+    const anchor = centered ? 'middle' : 'start';
     const pid = `title-hatch-${scaleId}-${++sketchTitleUid}`;
 
     // Deterministic subtle variation for architectural fineliner drafting guidelines
@@ -223,9 +252,9 @@
           </pattern>
         </defs>
         <g class="sketch-guides" aria-hidden="true">${guides.join('')}</g>
-        <text x="${padX}" y="43" text-anchor="start" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="url(#${pid})">${escapeHtml(text)}</text>
-        <text x="${padX}" y="43" text-anchor="start" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">${escapeHtml(text)}</text>
-        <text x="${padX + 0.9}" y="42.3" text-anchor="start" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.58" stroke-dasharray="15 2.5 9 2" stroke-linejoin="round" stroke-linecap="round">${escapeHtml(text)}</text>
+        <text x="${textX}" y="43" text-anchor="${anchor}" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="url(#${pid})">${escapeHtml(text)}</text>
+        <text x="${textX}" y="43" text-anchor="${anchor}" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round">${escapeHtml(text)}</text>
+        <text x="${textX + 0.9}" y="42.3" text-anchor="${anchor}" dominant-baseline="central" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="47" letter-spacing="2.2" fill="none" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.58" stroke-dasharray="15 2.5 9 2" stroke-linejoin="round" stroke-linecap="round">${escapeHtml(text)}</text>
       </svg>
     `;
   }
@@ -313,7 +342,12 @@
     const items = getFilteredProjects(scale, activeCat, true);
     const scaleObj = DATA.scales.find((s) => s.id === scale);
 
-    const headingTitle = scaleObj ? `${scaleObj.id} · ${scaleObj.label}` : 'Featured Projects';
+    const headingHtml = scaleObj
+      ? `<h2 class="section-title section-title--sketch">
+           <span class="scale-badge scale-badge--sketch" data-scale="${scaleObj.id}">${renderSketchTitle(scaleObj.id, `BADGE_${scaleObj.id}`, { centered: true })}</span>
+           <span class="scale-heading-word">${renderSketchTitle(scaleObj.label, scaleObj.id)}</span>
+         </h2>`
+      : `<h2 class="section-title">Featured Projects</h2>`;
     const eyebrowText = scaleObj
       ? `Filtered by Scale ${scaleObj.id} · ${items.length} project${items.length === 1 ? '' : 's'}`
       : 'Selected Across Scales · S / M / L / XL';
@@ -321,8 +355,8 @@
     return `
       <div class="section-header">
         <div>
-          <span class="eyebrow">${escapeHtml(eyebrowText)}</span>
-          <h2 class="section-title">${escapeHtml(headingTitle)}</h2>
+          ${headingHtml}
+          <span class="eyebrow section-sub-meta">${escapeHtml(eyebrowText)}</span>
         </div>
         <div class="header-actions-group">
           ${
@@ -349,6 +383,35 @@
     `;
   }
 
+  function renderPracticePortals() {
+    return `
+      <!-- Direct Access Portals to Work, Shop & Studio -->
+      <section class="section section-bordered">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Navigate the Practice</h2>
+            </div>
+          </div>
+          <div class="portal-grid">
+            <a href="#work" class="portal-card is-yellow">
+              <span class="eyebrow">01 · Portfolio &amp; Research</span>
+              <h3>${renderSketchTitle('Work', 'PORTAL_WORK')}</h3>
+            </a>
+            <a href="#shop" class="portal-card is-pink">
+              <span class="eyebrow">02 · Curated Editions</span>
+              <h3>${renderSketchTitle('Shop', 'PORTAL_SHOP')}</h3>
+            </a>
+            <a href="#studio" class="portal-card is-blue">
+              <span class="eyebrow">03 · Practice &amp; People</span>
+              <h3>${renderSketchTitle('Studio', 'PORTAL_STUDIO')}</h3>
+            </a>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   /* ------------------------------------------------------------------------
      VIEW: HOME
      ------------------------------------------------------------------------ */
@@ -367,31 +430,7 @@
         </div>
       </section>
 
-      <!-- Direct Access Portals to Work, Shop & Studio -->
-      <section class="section section-bordered">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="eyebrow">Navigate the Practice</span>
-              <h2 class="section-title">One Studio, Three Doors</h2>
-            </div>
-          </div>
-          <div class="portal-grid">
-            <a href="#work" class="portal-card is-yellow">
-              <span class="eyebrow">01 · Portfolio &amp; Research</span>
-              <h3>WORK</h3>
-            </a>
-            <a href="#shop" class="portal-card is-pink">
-              <span class="eyebrow">02 · Curated Editions</span>
-              <h3>SHOP</h3>
-            </a>
-            <a href="#studio" class="portal-card is-blue">
-              <span class="eyebrow">03 · Practice &amp; People</span>
-              <h3>STUDIO</h3>
-            </a>
-          </div>
-        </div>
-      </section>
+      ${renderPracticePortals()}
     `;
   }
 
@@ -401,7 +440,7 @@
   function renderWork() {
     const isResearch = state.workTab === 'research';
     const workTabsHtml = `
-      <div class="work-mode-tabs hero-work-tabs" role="tablist" aria-label="Work sections">
+      <div class="work-mode-tabs ${isResearch ? 'banner-work-tabs' : 'hero-work-tabs'}" role="tablist" aria-label="Work sections">
         <button type="button" role="tab" aria-selected="${!isResearch}" class="work-mode-tab ${!isResearch ? 'is-active' : ''}" data-work-tab="projects">
           Projects by Scale (${DATA.projects.length})
         </button>
@@ -411,20 +450,43 @@
       </div>
     `;
 
+    if (isResearch) {
+      return `
+        <section class="page-banner banner-research">
+          <div class="container">
+            <span class="eyebrow">Work · Research, Education, Workshops &amp; Publications</span>
+            <h1 class="section-title research-banner-title">${renderSketchTitle('Research & Teaching', 'RESEARCH')}</h1>
+            <p class="section-lead">${escapeHtml(DATA.researchAndTeaching.intro)}</p>
+            ${workTabsHtml}
+          </div>
+        </section>
+
+        <section class="section" id="work-projects-section">
+          <div class="container" id="work-content-container">
+            ${renderResearchAndTeaching()}
+          </div>
+        </section>
+
+        ${renderPracticePortals()}
+      `;
+    }
+
     return `
       ${renderHeroBanner({
         titleHtml: '<h1 class="hero-title hero-title--work">Projects &amp; Research</h1>',
         subtitleText: 'Work · Scale · Research · Teaching',
-        activeScale: isResearch ? 'NONE' : state.scaleFilter,
+        activeScale: state.scaleFilter,
         extraHtml: workTabsHtml,
         heroClass: 'hero--work',
       })}
 
       <section class="section reveal-on-scroll" id="work-projects-section">
         <div class="container" id="work-content-container">
-          ${isResearch ? renderResearchAndTeaching() : renderProjectsByScale()}
+          ${renderProjectsByScale()}
         </div>
       </section>
+
+      ${renderPracticePortals()}
     `;
   }
 
@@ -497,16 +559,20 @@
   }
 
   function renderScaleGroup(scaleObj, items) {
+    const scaleTitleHtml = `
+      <div class="scale-group-title">
+        <span class="scale-badge scale-badge--sketch" data-scale="${scaleObj.id}">${renderSketchTitle(scaleObj.id, `BADGE_${scaleObj.id}`, { centered: true })}</span>
+        <h2>${renderSketchTitle(scaleObj.label, scaleObj.id)}</h2>
+      </div>
+    `;
+
     // For S Products, preserve the two brief subcategories: Games/toys/books & Object design/prototypes
     if (scaleObj.id === 'S') {
       const subcats = [...new Set(items.map((p) => p.subcategory))];
       return `
         <div class="scale-group">
           <div class="scale-group-header">
-            <div class="scale-group-title">
-              <span class="scale-badge" data-scale="S">S</span>
-              <h2>Products</h2>
-            </div>
+            ${scaleTitleHtml}
             <span class="eyebrow">${items.length} projects</span>
           </div>
           ${subcats
@@ -525,10 +591,7 @@
     return `
       <div class="scale-group">
         <div class="scale-group-header">
-          <div class="scale-group-title">
-            <span class="scale-badge" data-scale="${scaleObj.id}">${scaleObj.id}</span>
-            <h2>${escapeHtml(scaleObj.label)}</h2>
-          </div>
+          ${scaleTitleHtml}
           <span class="eyebrow">${items.length} projects</span>
         </div>
         <div class="project-grid">
@@ -547,54 +610,35 @@
         : rt.designEducation.parametricDesign.studentWork.filter((w) => w.scale === stScale);
 
     return `
-      <p class="section-lead" style="margin-top:0; margin-bottom:2rem;">${escapeHtml(rt.intro)}</p>
-
       <div class="research-grid">
-        <!-- 1. Computational Design Research -->
-        <article class="research-card">
-          <span class="research-num">01</span>
-          <h3>Computational Design Research</h3>
-          <div class="research-subblock">
-            <h4>${escapeHtml(rt.computationalResearch.applied.title)}</h4>
-            <ul class="clean-list">
-              ${rt.computationalResearch.applied.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
-            </ul>
+        <!-- 01. Computational Design Research -->
+        <article class="research-card is-wide is-accent-yellow">
+          <div class="research-card-head">
+            <span class="research-num">01</span>
+            <h3>Computational Design Research</h3>
           </div>
-          <div class="research-subblock">
-            <h4>${escapeHtml(rt.computationalResearch.academic.title)}</h4>
-            <ul class="clean-list">
-              ${rt.computationalResearch.academic.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
-            </ul>
+          <div class="research-two-col">
+            <div class="research-subblock">
+              <h4>${escapeHtml(rt.computationalResearch.applied.title)}</h4>
+              <ul class="clean-list">
+                ${rt.computationalResearch.applied.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="research-subblock">
+              <h4>${escapeHtml(rt.computationalResearch.academic.title)}</h4>
+              <ul class="clean-list">
+                ${rt.computationalResearch.academic.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+              </ul>
+            </div>
           </div>
         </article>
 
-        <!-- 3. Workshops & 4. Publications stacked -->
-        <div style="display:grid; gap:1.5rem;">
-          <article class="research-card">
-            <span class="research-num">03</span>
-            <h3>Workshops</h3>
-            <ul class="clean-list">
-              ${rt.workshops
-                .map((w) => `<li><strong>${escapeHtml(w.title)}</strong> — ${escapeHtml(w.desc)}</li>`)
-                .join('')}
-            </ul>
-          </article>
-
-          <article class="research-card">
-            <span class="research-num">04</span>
-            <h3>Publications</h3>
-            <ul class="clean-list">
-              ${rt.publications
-                .map((pub) => `<li><strong>${escapeHtml(pub.title)}</strong> — ${escapeHtml(pub.desc)}</li>`)
-                .join('')}
-            </ul>
-          </article>
-        </div>
-
-        <!-- 2. Design Education (full width with S/M/L student showcase) -->
-        <article class="research-card is-wide">
-          <span class="research-num">02</span>
-          <h3>Design Education</h3>
+        <!-- 02. Design Education (full width with S/M/L student showcase) -->
+        <article class="research-card is-wide is-accent-blue">
+          <div class="research-card-head">
+            <span class="research-num">02</span>
+            <h3>Design Education</h3>
+          </div>
           <div class="research-subblock">
             <h4>${escapeHtml(rt.designEducation.objectDesign.title)} · <span style="font-weight:400; color:var(--ink-muted)">${escapeHtml(rt.designEducation.objectDesign.institution)}</span></h4>
             <p style="margin:0; color:var(--ink-muted); font-size:0.94rem;">${escapeHtml(rt.designEducation.objectDesign.summary)}</p>
@@ -607,12 +651,12 @@
 
             <div class="student-showcase">
               <div class="student-showcase-head">
-                <strong style="font-size:0.9rem;">Selected Student Work (organised by scale S, M, L)</strong>
+                <span class="eyebrow" style="font-size:0.7rem;">Selected Student Work · S / M / L</span>
                 <div class="scale-filters">
                   ${['ALL', 'S', 'M', 'L']
                     .map(
                       (sc) => `
-                    <button type="button" class="filter-pill ${stScale === sc ? 'is-active' : ''}" data-student-scale="${sc}" style="padding:0.28rem 0.7rem; font-size:0.78rem;">
+                    <button type="button" class="rect-btn student-scale-btn ${stScale === sc ? 'is-active' : ''}" data-student-scale="${sc}">
                       ${sc === 'ALL' ? 'All' : sc}
                     </button>
                   `
@@ -624,14 +668,13 @@
                 ${studentItems
                   .map(
                     (st) => `
-                  <div class="student-item">
-                    <div class="student-item-top">
-                      <span class="scale-badge" data-scale="${st.scale}">${st.scale}</span>
-                    </div>
-                    <strong>${escapeHtml(st.title)}</strong>
-                    <span>${escapeHtml(st.method)}</span>
-                    <div style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-soft);">
-                      ${escapeHtml(st.student)}
+                  <div class="student-item" data-scale="${st.scale}">
+                    <span class="student-item-bar" data-scale="${st.scale}" aria-hidden="true"></span>
+                    <div class="student-item-body">
+                      <span class="student-item-scale">${st.scale}</span>
+                      <strong>${escapeHtml(st.title)}</strong>
+                      <span>${escapeHtml(st.method)}</span>
+                      <div class="student-item-credit">${escapeHtml(st.student)}</div>
                     </div>
                   </div>
                 `
@@ -639,6 +682,36 @@
                   .join('')}
               </div>
             </div>
+          </div>
+        </article>
+
+        <!-- 03. Workshops -->
+        <article class="research-card is-accent-pink">
+          <div class="research-card-head">
+            <span class="research-num">03</span>
+            <h3>Workshops</h3>
+          </div>
+          <div class="research-subblock">
+            <ul class="clean-list">
+              ${rt.workshops
+                .map((w) => `<li><strong>${escapeHtml(w.title)}</strong> — ${escapeHtml(w.desc)}</li>`)
+                .join('')}
+            </ul>
+          </div>
+        </article>
+
+        <!-- 04. Publications -->
+        <article class="research-card is-accent-purple">
+          <div class="research-card-head">
+            <span class="research-num">04</span>
+            <h3>Publications</h3>
+          </div>
+          <div class="research-subblock">
+            <ul class="clean-list">
+              ${rt.publications
+                .map((pub) => `<li><strong>${escapeHtml(pub.title)}</strong> — ${escapeHtml(pub.desc)}</li>`)
+                .join('')}
+            </ul>
           </div>
         </article>
       </div>
@@ -653,7 +726,7 @@
       <section class="page-banner banner-shop">
         <div class="container">
           <span class="eyebrow">Shop · Games, Books, Objects &amp; Editions</span>
-          <h1 class="section-title">Curated Studio Editions</h1>
+          <h1 class="section-title shop-banner-title">${renderSketchTitle('Curated Editions', 'SHOP')}</h1>
           <p class="section-lead">${escapeHtml(DATA.shop.intro)}</p>
         </div>
       </section>
@@ -664,22 +737,19 @@
             ${DATA.shop.items
               .map(
                 (item) => `
-              <article class="shop-card">
+              <button type="button" class="shop-card" data-open-shop="${escapeHtml(item.id)}">
+                <div class="project-card-scale-bar" data-scale="S">
+                  <span class="card-scale-letter">${renderCutoutScaleLetter('S')}</span>
+                  <span class="card-scale-label">${renderSketchTitle('Edition', 'EDITION')}</span>
+                </div>
                 <div class="shop-card-media">
                   ${renderMedia(item, 'S')}
                 </div>
                 <div class="shop-card-body">
-                  <span class="brand-pill">${escapeHtml(item.brand)}</span>
-                  <h2 class="project-card-title" style="margin-top:0.25rem;">${escapeHtml(item.title)}</h2>
-                  <p class="project-card-context">${escapeHtml(item.summary)}</p>
-                  <div class="shop-card-footer">
-                    <span class="shop-status">${escapeHtml(item.status)}</span>
-                    <button type="button" class="btn btn-pink" style="padding:0.42rem 0.85rem; font-size:0.8rem;" data-open-shop="${escapeHtml(item.id)}">
-                      Details / Inquire
-                    </button>
-                  </div>
+                  <h2 class="project-card-title">${escapeHtml(item.title)}</h2>
+                  <span class="project-card-sub">${escapeHtml(item.brand)} · ${escapeHtml(item.category)}</span>
                 </div>
-              </article>
+              </button>
             `
               )
               .join('')}
@@ -699,8 +769,8 @@
           <div class="brand-rel-grid">
             ${DATA.shop.brandRelationships
               .map(
-                (b) => `
-              <div class="brand-rel-card">
+                (b, i) => `
+              <div class="brand-rel-card is-accent-${i}">
                 <h3>${escapeHtml(b.name).replace(/Design Lab/g, '<span class="brand-sub">DESIGN LAB</span>')}</h3>
                 <p>${escapeHtml(b.role)}</p>
               </div>
@@ -788,19 +858,56 @@
             }
 
             <div id="studio-collaborators" style="margin-top:2.75rem;">
-              <span class="eyebrow">Credits &amp; Collaborations</span>
+              <span class="eyebrow">Project Partners &amp; Credits</span>
               <p style="color:var(--ink-muted); margin:0.65rem 0 0;">${escapeHtml(st.creditsStatement)}</p>
-              <div class="collaborator-chips">
-                ${st.collaborators
-                  .map(
-                    (c) => `
-                  <div class="collab-chip">
-                    <strong>${escapeHtml(c.name)}</strong>
-                    <span>${escapeHtml(c.context)}</span>
-                  </div>
-                `
-                  )
-                  .join('')}
+
+              <div class="collab-group">
+                <span class="collab-group-label">Project Partners</span>
+                <div class="collaborator-chips">
+                  ${st.collaborators
+                    .filter((c) => c.type === 'person')
+                    .map(
+                      (c) => `
+                    <button
+                      type="button"
+                      class="collab-chip is-partner"
+                      ${c.projectId ? `data-open-project="${escapeHtml(c.projectId)}"` : ''}
+                    >
+                      <strong>${escapeHtml(c.name)}</strong>
+                      <span>${escapeHtml(c.role ? `${c.role} · ${c.context}` : c.context)}</span>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="collab-group">
+                <span class="collab-group-label">Studios &amp; Institutions</span>
+                <div class="collaborator-chips">
+                  ${st.collaborators
+                    .filter((c) => c.type !== 'person')
+                    .map((c) =>
+                      c.href
+                        ? `
+                    <a href="${escapeHtml(c.href)}" class="collab-chip is-link">
+                      <strong>${escapeHtml(c.name)}</strong>
+                      <span>${escapeHtml(c.context)}</span>
+                    </a>
+                  `
+                        : `
+                    <button
+                      type="button"
+                      class="collab-chip is-link"
+                      ${c.projectId ? `data-open-project="${escapeHtml(c.projectId)}"` : ''}
+                    >
+                      <strong>${escapeHtml(c.name)}</strong>
+                      <span>${escapeHtml(c.context)}</span>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
               </div>
             </div>
           </div>
@@ -886,7 +993,7 @@
     state.activeModalProject = project.id;
 
     modalBreadcrumb.innerHTML = `
-      <span class="scale-badge" data-scale="${escapeHtml(project.scale)}">${escapeHtml(project.scale)}</span>
+      <span class="scale-badge scale-badge--sketch" data-scale="${escapeHtml(project.scale)}">${renderSketchTitle(project.scale, `BADGE_${project.scale}`, { centered: true })}</span>
       <span>${escapeHtml(project.subcategory)}</span>
       <span>·</span>
       <span>${escapeHtml(project.year)}</span>
