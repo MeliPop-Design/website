@@ -42,6 +42,36 @@ window.MELIPOP_ART = (function () {
         <line x1="222" y1="148" x2="292" y2="148" stroke="${ink}" stroke-width="2.5"/>
         <polygon points="222,200 257,168 292,200" fill="#FFFFFF" stroke="${ink}" stroke-width="2.5"/>`,
 
+      chess: `
+        <g stroke="${ink}" stroke-width="2.5">
+          <rect x="88" y="88" width="38" height="38" fill="#FFFFFF"/>
+          <rect x="126" y="88" width="38" height="38" fill="${c1}"/>
+          <rect x="88" y="126" width="38" height="38" fill="${c1}"/>
+          <rect x="126" y="126" width="38" height="38" fill="#FFFFFF"/>
+          <rect x="88" y="164" width="38" height="38" fill="#FFFFFF"/>
+          <rect x="126" y="164" width="38" height="38" fill="${c2}"/>
+          <rect x="164" y="164" width="38" height="38" fill="#FFFFFF"/>
+          <rect x="202" y="164" width="38" height="38" fill="${c1}"/>
+          <rect x="88" y="202" width="38" height="38" fill="${c2}"/>
+          <rect x="126" y="202" width="38" height="38" fill="#FFFFFF"/>
+          <rect x="164" y="202" width="38" height="38" fill="${c1}"/>
+          <rect x="202" y="202" width="38" height="38" fill="#FFFFFF"/>
+          <g transform="translate(14 -14)">
+            <rect x="164" y="88" width="38" height="38" fill="#FFFFFF"/>
+            <rect x="202" y="88" width="38" height="38" fill="${c2}"/>
+            <rect x="164" y="126" width="38" height="38" fill="${c2}"/>
+            <rect x="202" y="126" width="38" height="38" fill="#FFFFFF"/>
+          </g>
+          <line x1="164" y1="88" x2="178" y2="74" stroke-dasharray="4 4" stroke-width="1.8"/>
+          <line x1="240" y1="164" x2="254" y2="150" stroke-dasharray="4 4" stroke-width="1.8"/>
+          <polygon points="304,240 282,240 290,174 318,174 326,240" fill="${c1}"/>
+          <rect x="286" y="162" width="36" height="12" fill="#FFFFFF"/>
+          <circle cx="304" cy="144" r="16" fill="${c2}"/>
+          <line x1="304" y1="112" x2="304" y2="128" stroke-width="2.5"/>
+          <line x1="296" y1="119" x2="312" y2="119" stroke-width="2.5"/>
+          <line x1="304" y1="174" x2="304" y2="212" stroke-dasharray="4 3" stroke-width="2"/>
+        </g>`,
+
       vessels: `
         <path d="M95 220 L110 110 L165 110 L180 220 Z" fill="${c1}" stroke="${ink}" stroke-width="2.5"/>
         <circle cx="248" cy="165" r="55" fill="${c2}" stroke="${ink}" stroke-width="2.5"/>
@@ -91,6 +121,19 @@ window.MELIPOP_ART = (function () {
         <rect x="231" y="145" width="78" height="78" fill="${c2}" stroke="${ink}" stroke-width="2.5"/>
         <polygon points="153,145 192,78 231,145" fill="${c1}" stroke="${ink}" stroke-width="2.5"/>
         <circle cx="270" cy="108" r="32" fill="#FFFFFF" stroke="${ink}" stroke-width="2.5"/>`,
+
+      niche: `
+        <g stroke="${ink}" stroke-width="2.5">
+          <polygon points="88,64 200,46 200,242 88,224" fill="#FFFFFF"/>
+          <polygon points="200,46 312,64 312,224 200,242" fill="${c1}"/>
+          <rect x="108" y="96" width="76" height="14" fill="${c2}"/>
+          <rect x="108" y="142" width="76" height="14" fill="${c2}"/>
+          <rect x="108" y="182" width="76" height="40" fill="#FFFFFF"/>
+          <circle cx="146" cy="84" r="10" fill="${c1}"/>
+          <rect x="220" y="96" width="72" height="114" fill="#FFFFFF"/>
+          <line x1="256" y1="96" x2="256" y2="210" stroke-width="2"/>
+          <line x1="200" y1="46" x2="200" y2="242" stroke-width="3"/>
+        </g>`,
 
       tropical: `
         <polygon points="65,140 200,72 335,140" fill="${c1}" stroke="${ink}" stroke-width="2.5"/>

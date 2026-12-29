@@ -165,9 +165,11 @@
       BADGE_XL: 112,
       STUDIO: 796,
       SHOP: 590,
+      SERVICES: 340,
       EDITION: 310,
       RESEARCH: 740,
       PORTAL_WORK: 214,
+      PORTAL_SERVICES: 320,
       PORTAL_SHOP: 204,
       PORTAL_STUDIO: 274,
     };
@@ -182,9 +184,11 @@
       BADGE_XL: 541,
       STUDIO: 643,
       SHOP: 719,
+      SERVICES: 769,
       EDITION: 811,
       RESEARCH: 907,
       PORTAL_WORK: 1013,
+      PORTAL_SERVICES: 1069,
       PORTAL_SHOP: 1129,
       PORTAL_STUDIO: 1237,
     };
@@ -385,7 +389,7 @@
 
   function renderPracticePortals() {
     return `
-      <!-- Direct Access Portals to Work, Shop & Studio -->
+      <!-- Direct Access Portals to Work, Services, Shop & Studio -->
       <section class="section section-bordered">
         <div class="container">
           <div class="section-header">
@@ -398,12 +402,16 @@
               <span class="eyebrow">01 · Portfolio &amp; Research</span>
               <h3>${renderSketchTitle('Work', 'PORTAL_WORK')}</h3>
             </a>
+            <a href="#services" class="portal-card is-purple">
+              <span class="eyebrow">02 · Packages &amp; Rates</span>
+              <h3>${renderSketchTitle('Services', 'PORTAL_SERVICES')}</h3>
+            </a>
             <a href="#shop" class="portal-card is-pink">
-              <span class="eyebrow">02 · Curated Editions</span>
+              <span class="eyebrow">03 · Curated Editions</span>
               <h3>${renderSketchTitle('Shop', 'PORTAL_SHOP')}</h3>
             </a>
             <a href="#studio" class="portal-card is-blue">
-              <span class="eyebrow">03 · Practice &amp; People</span>
+              <span class="eyebrow">04 · Practice &amp; People</span>
               <h3>${renderSketchTitle('Studio', 'PORTAL_STUDIO')}</h3>
             </a>
           </div>
@@ -451,13 +459,19 @@
     `;
 
     if (isResearch) {
+      const rgUrl = DATA.researchAndTeaching.researchGateUrl || DATA.studio.links.researchGateUrl;
       return `
         <section class="page-banner banner-research">
           <div class="container">
             <span class="eyebrow">Work · Research, Education, Workshops &amp; Publications</span>
             <h1 class="section-title research-banner-title">${renderSketchTitle('Research & Teaching', 'RESEARCH')}</h1>
             <p class="section-lead">${escapeHtml(DATA.researchAndTeaching.intro)}</p>
-            ${workTabsHtml}
+            <div class="research-banner-actions">
+              ${workTabsHtml}
+              <a href="${escapeHtml(rgUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary research-rg-banner-btn">
+                ResearchGate Profile ↗
+              </a>
+            </div>
           </div>
         </section>
 
@@ -601,8 +615,43 @@
     `;
   }
 
+  function renderPublicationsList(publications, fallbackUrl) {
+    return `
+      <ol class="publications-list">
+        ${publications
+          .map((pub, i) => {
+            const num = String(i + 1).padStart(2, '0');
+            const href = pub.url || fallbackUrl;
+            const metaParts = [pub.type, pub.authors, pub.venue].filter(Boolean);
+            return `
+              <li class="pub-item">
+                <div class="pub-index-col">
+                  <span class="pub-num">${num}</span>
+                  ${pub.year ? `<span class="pub-year">${escapeHtml(pub.year)}</span>` : ''}
+                </div>
+                <div class="pub-main">
+                  <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="pub-title-link">
+                    ${escapeHtml(pub.title)}
+                  </a>
+                  ${metaParts.length ? `<div class="pub-meta">${escapeHtml(metaParts.join(' · '))}</div>` : ''}
+                  ${pub.desc ? `<p class="pub-desc">${escapeHtml(pub.desc)}</p>` : ''}
+                </div>
+                <div class="pub-action">
+                  <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rect-btn pub-link-btn">
+                    Read ↗
+                  </a>
+                </div>
+              </li>
+            `;
+          })
+          .join('')}
+      </ol>
+    `;
+  }
+
   function renderResearchAndTeaching() {
     const rt = DATA.researchAndTeaching;
+    const rgUrl = rt.researchGateUrl || DATA.studio.links.researchGateUrl;
     const stScale = state.studentScale;
     const studentItems =
       stScale === 'ALL'
@@ -686,7 +735,7 @@
         </article>
 
         <!-- 03. Workshops -->
-        <article class="research-card is-accent-pink">
+        <article class="research-card is-wide is-accent-pink">
           <div class="research-card-head">
             <span class="research-num">03</span>
             <h3>Workshops</h3>
@@ -700,21 +749,188 @@
           </div>
         </article>
 
-        <!-- 04. Publications -->
-        <article class="research-card is-accent-purple">
-          <div class="research-card-head">
-            <span class="research-num">04</span>
-            <h3>Publications</h3>
+        <!-- 04. Papers & Publications -->
+        <article class="research-card is-wide is-accent-purple" id="research-publications">
+          <div class="research-card-head is-split">
+            <div class="research-card-title-group">
+              <span class="research-num">04</span>
+              <h3>Papers &amp; Publications</h3>
+              <span class="eyebrow">${rt.publications.length} works</span>
+            </div>
+            <a href="${escapeHtml(rgUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+              ResearchGate Profile ↗
+            </a>
           </div>
           <div class="research-subblock">
-            <ul class="clean-list">
-              ${rt.publications
-                .map((pub) => `<li><strong>${escapeHtml(pub.title)}</strong> — ${escapeHtml(pub.desc)}</li>`)
-                .join('')}
-            </ul>
+            ${renderPublicationsList(rt.publications, rgUrl)}
           </div>
         </article>
       </div>
+    `;
+  }
+
+  /* ------------------------------------------------------------------------
+     VIEW: SERVICES & PRICING
+     ------------------------------------------------------------------------ */
+  function renderServices() {
+    const sv = DATA.services;
+    const links = DATA.studio.links;
+    return `
+      <section class="page-banner banner-services">
+        <div class="container">
+          <span class="eyebrow">Services · ${escapeHtml(sv.availability)}</span>
+          <h1 class="section-title services-banner-title">${renderSketchTitle('Services', 'SERVICES')}</h1>
+          <p class="section-lead">${escapeHtml(sv.intro)}</p>
+          <div class="services-banner-actions" style="margin-top:1.35rem;">
+            <button type="button" class="btn btn-yellow" data-inquire-topic="General Inquiry">Start a Project →</button>
+            <a href="mailto:${escapeHtml(links.email)}?subject=Melipop%20Design%20Lab%20%E2%80%94%20Project%20Inquiry" class="btn services-email-btn">Email Studio ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="services-packages">
+        <div class="container">
+          <div class="services-grid">
+            ${sv.packages
+              .filter((pkg) => pkg.tier === 'primary')
+              .map(
+                (pkg) => `
+              <article class="service-card is-accent-${escapeHtml(pkg.accent)}">
+                <div class="service-card-top">
+                  <span class="service-scale-pill is-${escapeHtml(pkg.accent)}">${escapeHtml(pkg.scale)}</span>
+                </div>
+                <h3>${escapeHtml(pkg.title)}</h3>
+                <p class="service-summary">${escapeHtml(pkg.summary)}</p>
+
+                <ul class="service-tiers">
+                  ${pkg.tiers
+                    .map(
+                      (tier) => `
+                    <li class="service-tier">
+                      <div class="service-tier-head">
+                        <strong>${escapeHtml(tier.name)}</strong>
+                        <span class="service-price">${escapeHtml(tier.price)}</span>
+                      </div>
+                      ${tier.detail ? `<p>${escapeHtml(tier.detail)}</p>` : ''}
+                    </li>
+                  `
+                    )
+                    .join('')}
+                </ul>
+
+                <div class="service-card-foot">
+                  <button type="button" class="btn btn-primary service-inquire-btn" data-inquire-topic="${escapeHtml(pkg.topic)}">
+                    ${escapeHtml(pkg.cta)}
+                  </button>
+                </div>
+              </article>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="services-grid services-grid--three">
+            ${sv.packages
+              .filter((pkg) => pkg.tier !== 'primary')
+              .map(
+                (pkg) => `
+              <article class="service-card is-accent-${escapeHtml(pkg.accent)}">
+                <div class="service-card-top">
+                  <span class="service-scale-pill is-${escapeHtml(pkg.accent)}">${escapeHtml(pkg.scale)}</span>
+                </div>
+                <h3>${escapeHtml(pkg.title)}</h3>
+                <p class="service-summary">${escapeHtml(pkg.summary)}</p>
+
+                <ul class="service-tiers">
+                  ${pkg.tiers
+                    .map(
+                      (tier) => `
+                    <li class="service-tier">
+                      <div class="service-tier-head">
+                        <strong>${escapeHtml(tier.name)}</strong>
+                        <span class="service-price">${escapeHtml(tier.price)}</span>
+                      </div>
+                      ${tier.detail ? `<p>${escapeHtml(tier.detail)}</p>` : ''}
+                    </li>
+                  `
+                    )
+                    .join('')}
+                </ul>
+
+                <div class="service-card-foot">
+                  <button type="button" class="btn btn-primary service-inquire-btn" data-inquire-topic="${escapeHtml(pkg.topic)}">
+                    ${escapeHtml(pkg.cta)}
+                  </button>
+                </div>
+              </article>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-bordered">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">How It Works</h2>
+            </div>
+          </div>
+          <div class="process-grid">
+            ${sv.process
+              .map(
+                (step) => `
+              <div class="process-step">
+                <span class="research-num">${escapeHtml(step.num)}</span>
+                <h3>${escapeHtml(step.title)}</h3>
+                <p>${escapeHtml(step.desc)}</p>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="services-contact-panel" id="services-contact">
+            <div class="services-contact-intro">
+              <span class="eyebrow">Direct Inquiry</span>
+              <h3>Ready to start?</h3>
+              <p>${escapeHtml(sv.availability)} · Replies within 48 h.</p>
+              <a href="mailto:${escapeHtml(links.email)}" class="btn btn-blue" style="margin-top:1rem;">${escapeHtml(links.email)}</a>
+            </div>
+            <form class="contact-form" id="contact-form">
+              <div class="form-row">
+                <div class="field">
+                  <label for="c-name">Name</label>
+                  <input id="c-name" name="name" type="text" required placeholder="Your name" />
+                </div>
+                <div class="field">
+                  <label for="c-email">Email</label>
+                  <input id="c-email" name="email" type="email" required placeholder="you@example.com" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="c-topic">Service</label>
+                <select id="c-topic" name="topic">
+                  <option>Space Curation · Furniture &amp; Lighting</option>
+                  <option>Spatial / Interior Project</option>
+                  <option>Computational Design / BIPV / BIM</option>
+                  <option>Product / Game Collaboration</option>
+                  <option>Shop Edition Inquiry</option>
+                  <option>Teaching / Workshop / Research</option>
+                  <option>General Inquiry</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="c-message">Project brief</label>
+                <textarea id="c-message" name="message" required placeholder="Location, scope, rough timeline..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="justify-content:center;">Send Inquiry →</button>
+              <div class="form-feedback" id="contact-feedback" role="status"></div>
+            </form>
+          </div>
+        </div>
+      </section>
     `;
   }
 
@@ -725,7 +941,7 @@
     return `
       <section class="page-banner banner-shop">
         <div class="container">
-          <span class="eyebrow">Shop · Games, Books, Objects &amp; Editions</span>
+          <span class="eyebrow">Shop · Small-Batch Games &amp; Flat-Pack Editions</span>
           <h1 class="section-title shop-banner-title">${renderSketchTitle('Curated Editions', 'SHOP')}</h1>
           <p class="section-lead">${escapeHtml(DATA.shop.intro)}</p>
         </div>
@@ -747,33 +963,9 @@
                 </div>
                 <div class="shop-card-body">
                   <h2 class="project-card-title">${escapeHtml(item.title)}</h2>
-                  <span class="project-card-sub">${escapeHtml(item.brand)} · ${escapeHtml(item.category)}</span>
+                  <span class="project-card-sub">${escapeHtml(item.status)}</span>
                 </div>
               </button>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      </section>
-
-      <!-- Brand Relationships (PDF page 6) -->
-      <section class="section section-bordered">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="eyebrow">Ecosystem</span>
-              <h2 class="section-title">Brand Relationships</h2>
-            </div>
-          </div>
-          <div class="brand-rel-grid">
-            ${DATA.shop.brandRelationships
-              .map(
-                (b, i) => `
-              <div class="brand-rel-card is-accent-${i}">
-                <h3>${escapeHtml(b.name).replace(/Design Lab/g, '<span class="brand-sub">DESIGN LAB</span>')}</h3>
-                <p>${escapeHtml(b.role)}</p>
-              </div>
             `
               )
               .join('')}
@@ -857,6 +1049,21 @@
                 : ''
             }
 
+            <div id="studio-publications" style="margin-top:2.75rem;">
+              <div class="studio-section-head">
+                <div>
+                  <span class="eyebrow">Academic &amp; Applied Research</span>
+                  <h3 class="studio-sub-title">Papers &amp; Publications</h3>
+                </div>
+                <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+                  ResearchGate Profile ↗
+                </a>
+              </div>
+              <div class="studio-publications-box">
+                ${renderPublicationsList(DATA.researchAndTeaching.publications, st.links.researchGateUrl)}
+              </div>
+            </div>
+
             <div id="studio-collaborators" style="margin-top:2.75rem;">
               <span class="eyebrow">Project Partners &amp; Credits</span>
               <p style="color:var(--ink-muted); margin:0.65rem 0 0;">${escapeHtml(st.creditsStatement)}</p>
@@ -925,7 +1132,6 @@
                   <span>Arch., M.Eng. Computational Designer + Lecturer</span>
                   <div class="studio-portrait-contact">
                     <span>${escapeHtml(st.links.location || 'Berlin, Germany')}</span>
-                    ${st.links.phone ? `<span>· ${escapeHtml(st.links.phone)}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -936,10 +1142,12 @@
               <span class="eyebrow">Studio Links</span>
               <h3 style="margin-top:0.4rem;">Connect &amp; Resources</h3>
               <div class="studio-links-grid">
-                <a href="#studio/collaborators" class="btn">Collaborators</a>
                 <a href="${escapeHtml(st.links.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">LinkedIn ↗</a>
+                <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">ResearchGate ↗</a>
                 <button type="button" class="btn btn-yellow" id="download-cv-btn">Download CV ↓</button>
                 <a href="mailto:${escapeHtml(st.links.email)}" class="btn btn-pink">Email Studio</a>
+                <a href="#studio/publications" class="btn">Papers &amp; Pubs</a>
+                <a href="#studio/collaborators" class="btn">Collaborators</a>
               </div>
             </div>
 
@@ -963,7 +1171,9 @@
                 <div class="field">
                   <label for="c-topic">Topic</label>
                   <select id="c-topic" name="topic">
-                    <option>Spatial / Interior Project</option>
+                    <option>Space Curation · Furniture &amp; Lighting</option>
+                  <option>Spatial / Interior Project</option>
+                    <option>Computational Design / BIPV / BIM</option>
                     <option>Product / Game Collaboration</option>
                     <option>Shop Edition Inquiry</option>
                     <option>Teaching / Workshop / Research</option>
@@ -999,14 +1209,25 @@
       <span>${escapeHtml(project.year)}</span>
     `;
 
-    const gallery = project.images && project.images.length ? project.images : project.image ? [project.image] : [];
+    const rawGallery = project.images && project.images.length ? project.images : project.image ? [project.image] : [];
+    const gallery = rawGallery.map((item) =>
+      typeof item === 'string' ? { src: item, tag: '', label: '', portrait: false } : item
+    );
     const hasGallery = gallery.length > 1;
+    const firstSlide = gallery[0] || null;
+    const tagClassFor = (tag) => {
+      const t = String(tag || '').toLowerCase();
+      if (t.includes('built') || t.includes('after')) return 'is-after';
+      if (t.includes('before')) return 'is-before';
+      return 'is-project';
+    };
 
     const mediaMarkup = gallery.length
       ? `
         <div class="detail-gallery" id="detail-gallery">
-          <div class="detail-hero detail-gallery-stage">
-            <img id="detail-gallery-main" src="${escapeHtml(gallery[0])}" alt="${escapeHtml(project.title)}" />
+          <div class="detail-hero detail-gallery-stage ${firstSlide && firstSlide.portrait ? 'is-portrait-slide' : ''}" id="detail-gallery-stage">
+            <img id="detail-gallery-main" src="${escapeHtml(firstSlide.src)}" alt="${escapeHtml(firstSlide.label || project.title)}" />
+            <span class="gallery-slide-tag ${firstSlide && firstSlide.tag ? tagClassFor(firstSlide.tag) : ''}" id="gallery-slide-tag" ${firstSlide && firstSlide.tag ? '' : 'hidden'}>${escapeHtml((firstSlide && firstSlide.tag) || '')}</span>
             ${
               hasGallery
                 ? `
@@ -1019,15 +1240,17 @@
                 : ''
             }
           </div>
+          <p class="detail-gallery-caption" id="gallery-slide-caption" ${firstSlide && firstSlide.label ? '' : 'hidden'}>${escapeHtml((firstSlide && firstSlide.label) || '')}</p>
           ${
             hasGallery
               ? `
             <div class="detail-gallery-thumbs" role="tablist" aria-label="Project gallery thumbnails">
               ${gallery
                 .map(
-                  (src, idx) => `
-                <button type="button" role="tab" class="gallery-thumb ${idx === 0 ? 'is-active' : ''}" data-gallery-idx="${idx}" aria-selected="${idx === 0}" aria-label="View image ${idx + 1} of ${gallery.length}">
-                  <img src="${escapeHtml(src)}" alt="${escapeHtml(project.title)} — view ${idx + 1}" loading="lazy" />
+                  (slide, idx) => `
+                <button type="button" role="tab" class="gallery-thumb ${idx === 0 ? 'is-active' : ''}" data-gallery-idx="${idx}" aria-selected="${idx === 0}" aria-label="View image ${idx + 1} of ${gallery.length}${slide.tag ? ` — ${escapeHtml(slide.tag)}` : ''}">
+                  <img src="${escapeHtml(slide.src)}" alt="${escapeHtml(slide.label || `${project.title} — view ${idx + 1}`)}" loading="lazy" />
+                  ${slide.tag ? `<span class="gallery-thumb-tag ${tagClassFor(slide.tag)}">${escapeHtml(slide.tag.replace(' · After', '').replace('Design ', ''))}</span>` : ''}
                 </button>
               `
                 )
@@ -1040,12 +1263,99 @@
       `
       : `<div class="detail-hero">${renderMedia(project)}</div>`;
 
+    let beforeAfterMarkup = '';
+    if (project.beforeAfter) {
+      const ba = project.beforeAfter;
+      if (ba.mode === 'slider') {
+        beforeAfterMarkup = `
+          <div class="detail-block before-after-block">
+            <div class="before-after-head">
+              <div>
+                <div class="detail-block-label">Before &amp; After · Built Transformation</div>
+                <h3 class="before-after-title">${escapeHtml(ba.title || 'Before & After')}</h3>
+              </div>
+              ${ba.badge ? `<span class="detail-status-pill is-built">${escapeHtml(ba.badge)}</span>` : ''}
+            </div>
+            ${ba.note ? `<p class="before-after-note">${escapeHtml(ba.note)}</p>` : ''}
+            <div class="ba-showcase-grid">
+              <div class="ba-slider-wrap">
+                <div class="ba-compare" id="ba-compare" style="--ba-pos: 52%;">
+                  <img class="ba-img ba-img-after" src="${escapeHtml(ba.after.src)}" alt="${escapeHtml(ba.after.label)}" loading="lazy" />
+                  <div class="ba-before-clip">
+                    <img class="ba-img ba-img-before" src="${escapeHtml(ba.before.src)}" alt="${escapeHtml(ba.before.label)}" loading="lazy" />
+                  </div>
+                  <div class="ba-divider" aria-hidden="true">
+                    <span class="ba-handle">↔</span>
+                  </div>
+                  <span class="ba-pill ba-pill-before">${escapeHtml(ba.before.label)}</span>
+                  <span class="ba-pill ba-pill-after">${escapeHtml(ba.after.label)}</span>
+                  <input type="range" class="ba-range" id="ba-slider-range" min="0" max="100" value="52" aria-label="Compare before and after renovation" />
+                </div>
+                <span class="ba-hint">Drag slider left / right to compare</span>
+              </div>
+              ${
+                ba.secondaryBefore && ba.secondaryAfter
+                  ? `
+                <div class="ba-secondary-stack">
+                  <figure class="ba-mini-card">
+                    <img src="${escapeHtml(ba.secondaryBefore.src)}" alt="${escapeHtml(ba.secondaryBefore.label)}" loading="lazy" />
+                    <figcaption><span class="gallery-slide-tag is-before is-inline">Before</span> ${escapeHtml(ba.secondaryBefore.label.replace(/^Before\s*·\s*/i, ''))}</figcaption>
+                  </figure>
+                  <figure class="ba-mini-card">
+                    <img src="${escapeHtml(ba.secondaryAfter.src)}" alt="${escapeHtml(ba.secondaryAfter.label)}" loading="lazy" />
+                    <figcaption><span class="gallery-slide-tag is-after is-inline">Built</span> ${escapeHtml(ba.secondaryAfter.label.replace(/^After\s*·\s*/i, ''))}</figcaption>
+                  </figure>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        beforeAfterMarkup = `
+          <div class="detail-block before-after-block">
+            <div class="before-after-head">
+              <div>
+                <div class="detail-block-label">Before &amp; Design Proposal</div>
+                <h3 class="before-after-title">${escapeHtml(ba.title || 'Before & Design Proposal')}</h3>
+              </div>
+              ${ba.badge ? `<span class="detail-status-pill is-planning">${escapeHtml(ba.badge)}</span>` : ''}
+            </div>
+            ${ba.note ? `<p class="before-after-note">${escapeHtml(ba.note)}</p>` : ''}
+            <div class="ba-proposal-grid">
+              <figure class="ba-proposal-card">
+                <div class="ba-proposal-media ${ba.before.portrait ? 'is-portrait' : ''}">
+                  <img src="${escapeHtml(ba.before.src)}" alt="${escapeHtml(ba.before.label)}" loading="lazy" />
+                  <span class="gallery-slide-tag is-before">${escapeHtml(ba.before.label)}</span>
+                </div>
+              </figure>
+              <figure class="ba-proposal-card">
+                <div class="ba-proposal-media ${ba.after.portrait ? 'is-portrait' : ''}">
+                  <img src="${escapeHtml(ba.after.src)}" alt="${escapeHtml(ba.after.label)}" loading="lazy" />
+                  <span class="gallery-slide-tag is-project">${escapeHtml(ba.after.label)}</span>
+                </div>
+              </figure>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     modalBody.innerHTML = `
       ${mediaMarkup}
-      <h2 class="detail-title" id="modal-title">${escapeHtml(project.title)}</h2>
+      <div class="detail-title-row">
+        <h2 class="detail-title" id="modal-title">${escapeHtml(project.title)}</h2>
+        ${
+          project.status
+            ? `<span class="detail-status-pill ${String(project.status).toLowerCase().includes('built') ? 'is-built' : 'is-planning'}">${escapeHtml(project.status)}</span>`
+            : ''
+        }
+      </div>
       <p class="detail-subtitle">${escapeHtml(project.role)} · ${escapeHtml(project.studio)}</p>
 
       <div class="detail-sections">
+        ${beforeAfterMarkup}
         <div class="detail-block">
           <div class="detail-block-label">01 · Story</div>
           <p>${escapeHtml(project.story)}</p>
@@ -1096,12 +1406,33 @@
         `
             : ''
         }
+        <div class="detail-block detail-hire-block">
+          <div class="detail-hire-copy">
+            <div class="detail-block-label">Work With Melipop</div>
+            <p>Similar project in mind?</p>
+          </div>
+          <div class="detail-hire-actions">
+            <a href="#services" class="btn btn-yellow" id="modal-services-link">Services &amp; Rates →</a>
+            <button type="button" class="btn btn-primary" id="modal-start-project-btn" data-project-scale="${escapeHtml(project.scale)}">Start a Project</button>
+          </div>
+        </div>
       </div>
     `;
 
+    const baRange = document.getElementById('ba-slider-range');
+    const baCompare = document.getElementById('ba-compare');
+    if (baRange && baCompare) {
+      baRange.addEventListener('input', () => {
+        baCompare.style.setProperty('--ba-pos', `${baRange.value}%`);
+      });
+    }
+
     if (hasGallery) {
       let currentIdx = 0;
+      const stageEl = document.getElementById('detail-gallery-stage');
       const mainImg = document.getElementById('detail-gallery-main');
+      const tagEl = document.getElementById('gallery-slide-tag');
+      const captionEl = document.getElementById('gallery-slide-caption');
       const counter = document.getElementById('gallery-counter');
       const thumbs = modalBody.querySelectorAll('[data-gallery-idx]');
       const prev = document.getElementById('gallery-prev');
@@ -1109,7 +1440,31 @@
 
       function setSlide(idx) {
         currentIdx = (idx + gallery.length) % gallery.length;
-        if (mainImg) mainImg.src = gallery[currentIdx];
+        const slide = gallery[currentIdx];
+        if (mainImg) {
+          mainImg.src = slide.src;
+          mainImg.alt = slide.label || project.title;
+        }
+        if (stageEl) {
+          stageEl.classList.toggle('is-portrait-slide', Boolean(slide.portrait));
+        }
+        if (tagEl) {
+          if (slide.tag) {
+            tagEl.textContent = slide.tag;
+            tagEl.className = `gallery-slide-tag ${tagClassFor(slide.tag)}`;
+            tagEl.hidden = false;
+          } else {
+            tagEl.hidden = true;
+          }
+        }
+        if (captionEl) {
+          if (slide.label) {
+            captionEl.textContent = slide.label;
+            captionEl.hidden = false;
+          } else {
+            captionEl.hidden = true;
+          }
+        }
         if (counter) counter.textContent = `${currentIdx + 1} / ${gallery.length}`;
         thumbs.forEach((t, i) => {
           const active = i === currentIdx;
@@ -1122,6 +1477,26 @@
       if (next) next.addEventListener('click', () => setSlide(currentIdx + 1));
       thumbs.forEach((thumb) => {
         thumb.addEventListener('click', () => setSlide(Number(thumb.dataset.galleryIdx)));
+      });
+    }
+
+    const modalServicesLink = document.getElementById('modal-services-link');
+    if (modalServicesLink) {
+      modalServicesLink.addEventListener('click', () => closeModal());
+    }
+    const modalStartBtn = document.getElementById('modal-start-project-btn');
+    if (modalStartBtn) {
+      modalStartBtn.addEventListener('click', () => {
+        const sc = modalStartBtn.dataset.projectScale;
+        const topicMap = {
+          S: 'Product / Game Collaboration',
+          M: 'Spatial / Interior Project',
+          L: 'Spatial / Interior Project',
+          XL: 'Computational Design / BIPV / BIM',
+        };
+        state.pendingTopic = topicMap[sc] || 'General Inquiry';
+        closeModal();
+        window.location.hash = '#services/contact';
       });
     }
 
@@ -1149,12 +1524,21 @@
           <p style="margin-top:0.75rem; color:var(--ink-muted);">${escapeHtml(item.details)}</p>
         </div>
         <div class="detail-block">
-          <div class="detail-block-label">Request / Inquire</div>
-          <p style="margin-bottom:1rem;">Interested in <strong>${escapeHtml(item.title)}</strong>? Send a quick note to the studio and we will reply with current availability.</p>
-          <a href="#studio/contact" class="btn btn-pink" id="modal-inquire-link">Go to Studio Contact →</a>
+          <div class="detail-block-label">Request / Waitlist</div>
+          <p style="margin-bottom:1rem;">Interested in <strong>${escapeHtml(item.title)}</strong>? Write to the studio for current availability or digital files.</p>
+          <button type="button" class="btn btn-pink" id="modal-inquire-link">Inquire About This Edition →</button>
         </div>
       </div>
     `;
+
+    const modalInquireBtn = document.getElementById('modal-inquire-link');
+    if (modalInquireBtn) {
+      modalInquireBtn.addEventListener('click', () => {
+        state.pendingTopic = 'Shop Edition Inquiry';
+        closeModal();
+        window.location.hash = '#services/contact';
+      });
+    }
 
     showModal();
   }
@@ -1203,6 +1587,8 @@
         state.workTab = 'projects';
         state.scaleFilter = 'ALL';
       }
+    } else if (route === 'services') {
+      state.view = 'services';
     } else if (route === 'shop') {
       state.view = 'shop';
     } else if (route === 'studio') {
@@ -1213,8 +1599,8 @@
 
     render();
 
-    if (route === 'studio' && sub) {
-      const target = document.getElementById(`studio-${sub}`);
+    if ((route === 'studio' || route === 'services') && sub) {
+      const target = document.getElementById(`${route}-${sub}`);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1234,6 +1620,8 @@
     updateActiveNav();
     if (state.view === 'work') {
       mainEl.innerHTML = renderWork();
+    } else if (state.view === 'services') {
+      mainEl.innerHTML = renderServices();
     } else if (state.view === 'shop') {
       mainEl.innerHTML = renderShop();
     } else if (state.view === 'studio') {
@@ -1519,15 +1907,51 @@
       });
     }
 
+    // Services package inquire buttons -> stay on Services, pre-select topic & scroll right to form
+    mainEl.querySelectorAll('[data-inquire-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.inquireTopic || 'General Inquiry';
+        const formEl = document.getElementById('contact-form');
+        const target = document.getElementById('services-contact');
+        if (formEl && target) {
+          const topicSel = formEl.querySelector('#c-topic');
+          if (topicSel) {
+            const match = Array.from(topicSel.options).find((o) => o.value === chosen);
+            if (match) topicSel.value = chosen;
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const nameInput = formEl.querySelector('#c-name');
+          if (nameInput) setTimeout(() => nameInput.focus({ preventScroll: true }), 420);
+        } else {
+          state.pendingTopic = chosen;
+          window.location.hash = '#services/contact';
+        }
+      });
+    });
+
     // Studio contact form
     const form = document.getElementById('contact-form');
     if (form) {
+      if (state.pendingTopic) {
+        const topicSel = form.querySelector('#c-topic');
+        if (topicSel) {
+          const match = Array.from(topicSel.options).find((o) => o.value === state.pendingTopic);
+          if (match) topicSel.value = state.pendingTopic;
+        }
+        state.pendingTopic = null;
+      }
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = form.querySelector('#c-name').value.trim();
+        const email = form.querySelector('#c-email').value.trim();
         const topic = form.querySelector('#c-topic').value;
+        const message = form.querySelector('#c-message').value.trim();
+        const studioEmail = DATA.studio.links.email || 'planchart.architect@gmail.com';
+        const subject = encodeURIComponent(`[Melipop Inquiry] ${topic} — ${name}`);
+        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`);
+        window.location.href = `mailto:${studioEmail}?subject=${subject}&body=${body}`;
         const feedback = document.getElementById('contact-feedback');
-        feedback.textContent = `Thank you, ${name}! Your "${topic}" message is ready. Connect this form to Formspree, Netlify Forms, or your email endpoint when deploying.`;
+        feedback.textContent = `Opening your email app to send your "${topic}" inquiry to ${studioEmail}. You can also write directly to ${studioEmail}.`;
         feedback.classList.add('is-visible');
         form.reset();
       });
