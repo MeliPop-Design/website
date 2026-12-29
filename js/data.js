@@ -1716,7 +1716,7 @@ window.MELIPOP_DATA = {
      SERVICES & PRICING (Concise, direct client-facing overview)
      ------------------------------------------------------------------------ */
   services: {
-    intro: 'Spaces, solar façades, objects, and workshops—designed to be built.',
+    intro: 'Spaces, architecture, objects, and workshops—designed to be built.',
     availability: 'Berlin & Worldwide · EN · ES · DE',
     packages: [
       {
