@@ -198,7 +198,7 @@ window.MELIPOP_DATA = {
       ],
       links: [
         {
-          label: 'View in Melipop Shop →',
+          label: 'Go to Shop →',
           url: '#shop',
         },
       ],

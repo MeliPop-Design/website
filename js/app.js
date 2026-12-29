@@ -1535,7 +1535,7 @@
         <div class="detail-block">
           <div class="detail-block-label">Request / Waitlist</div>
           <p style="margin-bottom:1rem;">Interested in <strong>${escapeHtml(item.title)}</strong>? Write to the studio for current availability or digital files.</p>
-          <button type="button" class="btn btn-pink" id="modal-inquire-link">Inquire About This Edition →</button>
+          <button type="button" class="btn btn-pink" id="modal-inquire-link">Buy this edition →</button>
         </div>
       </div>
     `;
@@ -1544,6 +1544,14 @@
     if (modalInquireBtn) {
       modalInquireBtn.addEventListener('click', () => {
         state.pendingTopic = 'Shop Edition Inquiry';
+        state.pendingSubject = `Buy: ${item.title}`;
+        if (item.id === 'shop-chessboard') {
+          state.pendingMessage = `Hi Melicia,\n\nI would like to buy "${item.title}" (physical board / digital cutting files).\nCould you please let me know the price and shipping cost to [City, Country]?\n\nThank you!`;
+        } else if (item.id === 'shop-palanca') {
+          state.pendingMessage = `Hi Melicia,\n\nI would like to buy / join the waitlist for "${item.title}".\nCould you please let me know the price and shipping details to [City, Country]?\n\nThank you!`;
+        } else {
+          state.pendingMessage = `Hi Melicia,\n\nI would like to buy "${item.title}".\nCould you please let me know the price and shipping cost to [City, Country]?\n\nThank you!`;
+        }
         closeModal();
         window.location.hash = '#services/contact';
       });
@@ -1958,6 +1966,13 @@
         }
         state.pendingTopic = null;
       }
+      if (state.pendingMessage) {
+        const msgInput = form.querySelector('#c-message');
+        if (msgInput) msgInput.value = state.pendingMessage;
+        state.pendingMessage = null;
+      }
+      const customSubject = state.pendingSubject || '';
+      state.pendingSubject = null;
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = form.querySelector('#c-name').value.trim();
@@ -1965,7 +1980,8 @@
         const topic = form.querySelector('#c-topic').value;
         const message = form.querySelector('#c-message').value.trim();
         const studioEmail = DATA.studio.links.email || 'planchart.architect@gmail.com';
-        const subject = encodeURIComponent(`[Melipop Inquiry] ${topic} — ${name}`);
+        const subjPrefix = customSubject ? `[Melipop Shop] ${customSubject}` : `[Melipop Inquiry] ${topic}`;
+        const subject = encodeURIComponent(`${subjPrefix} — ${name}`);
         const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`);
         window.location.href = `mailto:${studioEmail}?subject=${subject}&body=${body}`;
         const feedback = document.getElementById('contact-feedback');
