@@ -210,15 +210,20 @@ window.MELIPOP_ART = (function () {
     const body = motifs[motif] || motifs.blocks;
 
     return `
-      <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geometric illustration">
+      <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architectural placeholder illustration">
         <defs>
           <pattern id="grid-${motif}-${scale}" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="${ink}" stroke-opacity="0.08" stroke-width="1"/>
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="${ink}" stroke-opacity="0.09" stroke-width="1"/>
           </pattern>
         </defs>
         <rect width="400" height="300" fill="${bg}"/>
         <rect width="400" height="300" fill="url(#grid-${motif}-${scale})"/>
-        ${body}
+        <g opacity="0.92" transform="translate(0 -8) scale(0.92) translate(17 12)">
+          ${body}
+        </g>
+        <path d="M 16 28 L 16 16 L 28 16 M 372 16 L 384 16 L 384 28 M 16 272 L 16 284 L 28 284 M 372 284 L 384 284 L 384 272" fill="none" stroke="${ink}" stroke-opacity="0.35" stroke-width="1.25"/>
+        <rect x="16" y="254" width="198" height="24" fill="${ink}"/>
+        <text x="26" y="270" fill="#FAF8F2" font-family="'Space Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="1.2">ARCHIVE · PHOTOS COMING SOON</text>
       </svg>`;
   }
 

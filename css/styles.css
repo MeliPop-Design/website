@@ -435,7 +435,15 @@ h1, h2, h3, h4, h5, h6 {
 
 .section {
   padding: clamp(2.5rem, 5vw, 4.5rem) 0;
-  scroll-margin-top: var(--header-height, 76px);
+  scroll-margin-top: calc(var(--header-height, 76px) + 28px);
+}
+
+#studio-cv,
+#studio-collaborators,
+#studio-contact,
+#studio-publications,
+#services-contact {
+  scroll-margin-top: calc(var(--header-height, 76px) + 28px);
 }
 
 .section-bordered {

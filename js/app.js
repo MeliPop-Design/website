@@ -782,8 +782,12 @@
           <h1 class="section-title services-banner-title">${renderSketchTitle('Services', 'SERVICES')}</h1>
           <p class="section-lead">${escapeHtml(sv.intro)}</p>
           <div class="services-banner-actions" style="margin-top:1.35rem;">
-            <button type="button" class="btn btn-yellow" data-inquire-topic="General Inquiry">Start a Project →</button>
-            <a href="mailto:${escapeHtml(links.email)}?subject=Melipop%20Design%20Lab%20%E2%80%94%20Project%20Inquiry" class="btn services-email-btn">Email Studio ↗</a>
+            ${
+              links.bookingUrl
+                ? `<a href="${escapeHtml(links.bookingUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">Book Free 30-min Call ↗</a>`
+                : `<button type="button" class="btn btn-yellow" data-inquire-topic="Free 30-min Intro Call">Book Free 30-min Call →</button>`
+            }
+            <button type="button" class="btn services-email-btn" data-inquire-topic="General Inquiry">Send Project Brief ↓</button>
           </div>
         </div>
       </section>
@@ -912,6 +916,7 @@
               <div class="field">
                 <label for="c-topic">Service</label>
                 <select id="c-topic" name="topic">
+                  <option>Free 30-min Intro Call</option>
                   <option>Space Curation · Furniture &amp; Lighting</option>
                   <option>Spatial / Interior Project</option>
                   <option>Computational Design / BIPV / BIM</option>
@@ -1144,7 +1149,7 @@
               <div class="studio-links-grid">
                 <a href="${escapeHtml(st.links.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">LinkedIn ↗</a>
                 <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">ResearchGate ↗</a>
-                <button type="button" class="btn btn-yellow" id="download-cv-btn">Download CV ↓</button>
+                <a href="#studio/cv" class="btn btn-yellow">Short CV ↓</a>
                 <a href="mailto:${escapeHtml(st.links.email)}" class="btn btn-pink">Email Studio</a>
                 <a href="#studio/publications" class="btn">Papers &amp; Pubs</a>
                 <a href="#studio/collaborators" class="btn">Collaborators</a>
@@ -1395,11 +1400,12 @@
             <div class="detail-block-label">05 · Links &amp; Resources</div>
             <div class="detail-links">
               ${project.links
-                .map(
-                  (lnk) => `
-                <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">${escapeHtml(lnk.label)}</a>
-              `
-                )
+                .map((lnk) => {
+                  const isInternal = String(lnk.url || '').startsWith('#');
+                  return isInternal
+                    ? `<a href="${escapeHtml(lnk.url)}" class="btn btn-yellow" data-modal-internal-link>${escapeHtml(lnk.label)}</a>`
+                    : `<a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">${escapeHtml(lnk.label)}</a>`;
+                })
                 .join('')}
             </div>
           </div>
@@ -1480,6 +1486,9 @@
       });
     }
 
+    modalBody.querySelectorAll('[data-modal-internal-link]').forEach((lnk) => {
+      lnk.addEventListener('click', () => closeModal());
+    });
     const modalServicesLink = document.getElementById('modal-services-link');
     if (modalServicesLink) {
       modalServicesLink.addEventListener('click', () => closeModal());
@@ -1892,20 +1901,29 @@
       });
     });
 
+    // Same-page anchor links (e.g. Short CV ↓, Contact, Collaborators) -> scroll every time even if hash unchanged
+    mainEl.querySelectorAll('a[href^="#studio/"], a[href^="#services/"]').forEach((link) => {
+      link.addEventListener('click', (ev) => {
+        const href = link.getAttribute('href') || '';
+        const parts = href.replace(/^#/, '').split('/');
+        const targetId = parts.length === 2 ? `${parts[0]}-${parts[1]}` : '';
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (target) {
+          ev.preventDefault();
+          if (window.location.hash !== href) {
+            history.replaceState(null, '', href);
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
     // Shop item modal
     mainEl.querySelectorAll('[data-open-shop]').forEach((btn) => {
       btn.addEventListener('click', () => {
         openShopModal(btn.dataset.openShop);
       });
     });
-
-    // Studio CV placeholder notice
-    const cvBtn = document.getElementById('download-cv-btn');
-    if (cvBtn) {
-      cvBtn.addEventListener('click', () => {
-        alert('Add your PDF file (e.g. assets/Melicia_Planchart_CV.pdf) and update studio.links.cvUrl in js/data.js to enable direct CV download.');
-      });
-    }
 
     // Services package inquire buttons -> stay on Services, pre-select topic & scroll right to form
     mainEl.querySelectorAll('[data-inquire-topic]').forEach((btn) => {
