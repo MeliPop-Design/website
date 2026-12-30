@@ -104,6 +104,7 @@ window.MELIPOP_DATA = {
       scale: 'S',
       subcategory: 'Games, toys and books',
       status: 'Release in 2027',
+      nextDropBadge: 'Next Drop',
       featured: false,
       year: 'Release in 2027',
       location: 'Berlin / Caracas',
@@ -143,6 +144,7 @@ window.MELIPOP_DATA = {
       scale: 'S',
       subcategory: 'Games, toys and books',
       status: 'Prototype & Editions',
+      nextDropBadge: 'Next Drop',
       featured: false,
       year: '2023–2025',
       location: 'Berlin, Germany / Venezuela',
@@ -207,27 +209,6 @@ window.MELIPOP_DATA = {
           url: '#shop',
         },
       ],
-    },
-    {
-      id: 'el-viaje-de-aurelia',
-      title: 'El viaje de Aurelia',
-      scale: 'S',
-      subcategory: 'Games, toys and books',
-      featured: false,
-      year: 'Archive',
-      location: 'Caracas / Berlin',
-      role: 'Author & Designer',
-      studio: 'Melipop',
-      collaborators: 'Melipop',
-      client: 'Melipop',
-      image: '',
-      motif: 'book',
-      story:
-        'An illustrated narrative and book project crafted under Melipop, bridging visual storytelling, spatial imagination, and childhood curiosity.',
-      process:
-        'Narrative structure, illustration layout, editorial pacing, and print-format prototyping.',
-      outcome:
-        'Original Melipop book and story edition.',
     },
 
     // ================= S · PRODUCTS — Object design and prototypes ==========
@@ -459,69 +440,6 @@ window.MELIPOP_DATA = {
         'School volunteer engagement for material cleaning and sustainability education',
         'Low-cost circular alternative promoting plastic waste awareness',
       ],
-    },
-    {
-      id: 'chacao-dog-waste-strategy',
-      title: 'Dog Waste Collection Strategy',
-      scale: 'S',
-      subcategory: 'Object design and prototypes',
-      featured: false,
-      year: 'c. 2015',
-      location: 'Chacao, Caracas, Venezuela',
-      role: 'Design Team Lead, Product Designer & Project Manager',
-      studio: 'ProDiseño · Municipality of Chacao',
-      collaborators: 'Chacao Community',
-      client: 'Municipality of Chacao',
-      image: '',
-      motif: 'vessels',
-      story:
-        'Human-centered urban hygiene product and civic awareness strategy developed with ProDiseño to encourage responsible dog waste collection in public parks and sidewalks.',
-      process:
-        'Field research with pet owners, dispenser and signage prototyping, and community-tested behavioural nudges integrated into municipal street furniture.',
-      outcome:
-        'Civic collection system and public awareness toolkit designed for Chacao neighbourhoods.',
-    },
-    {
-      id: 'wooden-daybed',
-      title: 'Wooden Daybed',
-      scale: 'S',
-      subcategory: 'Object design and prototypes',
-      featured: false,
-      year: 'c. 2018–2021',
-      location: 'Germany',
-      role: 'Furniture Designer',
-      studio: 'Melipop',
-      collaborators: 'Melicia Planchart',
-      client: 'Independent Prototype',
-      image: '',
-      motif: 'daybed',
-      story:
-        'A low-slung timber daybed designed around rhythmic slats, calm proportion, and tactile honesty.',
-      process:
-        'Proportion studies, modular timber assembly drawings, and full-scale fabrication.',
-      outcome:
-        'Built wooden daybed prototype.',
-    },
-    {
-      id: 'paper-lamps',
-      title: 'Paper Lamps',
-      scale: 'S',
-      subcategory: 'Object design and prototypes',
-      featured: false,
-      year: 'Archive',
-      location: 'Berlin / Caracas',
-      role: 'Designer & Maker',
-      studio: 'Melipop',
-      collaborators: 'Melicia Planchart',
-      client: 'Independent Research / Prototype',
-      image: '',
-      motif: 'lantern',
-      story:
-        'Lightweight folded and assembled lighting objects investigating how planar sheets transform into luminous three-dimensional volumes.',
-      process:
-        'Parametric crease-pattern studies, paper-weight tests, light diffusion experiments, and hand-assembled prototypes.',
-      outcome:
-        'Series of functional lighting prototypes exploring structural origami and warm ambient glow.',
     },
 
     // ================= M · INTERIORS ========================================
@@ -1136,48 +1054,6 @@ window.MELIPOP_DATA = {
       ],
     },
     {
-      id: 'house-trinidad-tobago',
-      title: 'House in Trinidad and Tobago',
-      scale: 'L',
-      subcategory: 'Architecture',
-      featured: false,
-      year: 'Archive',
-      location: 'Trinidad and Tobago',
-      role: 'Architect',
-      studio: 'Melipop',
-      collaborators: 'Design by Melicia Planchart',
-      client: 'Private Client',
-      image: '',
-      motif: 'tropical',
-      story:
-        'A residential architecture project responding to tropical climate, cross-ventilation, and shaded indoor-outdoor living.',
-      process:
-        'Site and climate analysis, volumetric massing, architectural drawings, and shading envelope studies.',
-      outcome:
-        'Complete architectural design proposal.',
-    },
-    {
-      id: 'two-houses-los-chorros',
-      title: 'Two Houses in Los Chorros',
-      scale: 'L',
-      subcategory: 'Architecture',
-      featured: false,
-      year: 'Archive',
-      location: 'Los Chorros, Caracas, Venezuela',
-      role: 'Architect',
-      studio: 'Melipop',
-      collaborators: 'Design by Melicia Planchart',
-      client: 'Private Clients',
-      image: '',
-      motif: 'duo',
-      story:
-        'A pair of residences nestled in the verdant slopes of Los Chorros, negotiating topography, privacy, and framed garden views.',
-      process:
-        'Topographic section studies, structural grids, material tectonics, and architectural documentation.',
-      outcome:
-        'Architectural designs tailored to hillside living.',
-    },
-    {
       id: 'house-renovation-spandau',
       title: 'Casa K&B — House Renovation Spandau',
       scale: 'L',
@@ -1208,29 +1084,19 @@ window.MELIPOP_DATA = {
           label: 'Opposite axonometric perspective showing custom oak wine & display shelving, stairwell, mustard lounge, mirrored gym & marble laundry counter',
         },
         {
-          src: 'assets/images/casa-kb-ground-plan3d.jpg',
+          src: 'assets/images/casa-kb-ground-hd.jpg',
           tag: 'Ground Floor · 3D Cutaway',
-          label: 'Redesigned Ground Floor (Erdgeschoss) — widened entry, reversed central staircase, renewed U-kitchen, dining room, fireplace lounge & pergola terrace',
+          label: 'Redesigned Ground Floor (Erdgeschoss) — widened entry, reversed central oak staircase, renewed U-kitchen, marble dining room, fireplace lounge & anthracite louvered pergola terrace',
         },
         {
-          src: 'assets/images/casa-kb-upper-plan3d.jpg',
+          src: 'assets/images/casa-kb-upper-hd.jpg',
           tag: 'Upper Floor · 3D Cutaway',
-          label: 'Redesigned Upper Floor (Obergeschoss) — master suite, walk-in dressing corridor, expanded bathroom & new walk-in shower built over the closed 1967 stair void',
+          label: 'Redesigned Upper Floor (Obergeschoss) — master suite, walk-in dressing corridor (Ankleide), expanded bathroom & new walk-in shower built over the closed 1967 stair void',
         },
         {
           src: 'assets/images/casa-kb-section-stairs-plan.jpg',
           tag: 'Section · Staircase Solution',
           label: 'Architectural section (Schnitt – Entwurf) — demolishing the overly steep 51.5° 1967 stair (red) and reversing it into an ergonomic 41.8° central staircase (blue)',
-        },
-        {
-          src: 'assets/images/casa-kb-eg-plan.jpg',
-          tag: 'Plan · Ground Floor (EG)',
-          label: 'Ground Floor demolition & new-build plan (Grundriss EG – Entwurf) — entrance stair removal, central stair reversal, kitchen renewal & terrace',
-        },
-        {
-          src: 'assets/images/casa-kb-og-plan.jpg',
-          tag: 'Plan · Upper Floor (OG)',
-          label: 'Upper Floor demolition & new-build plan (Grundriss OG – Entwurf) — closed entry stair slab opening for new shower & reorganized hallway circulation',
         },
         {
           src: 'assets/images/casa-kb-front-proposal.jpg',
@@ -1794,6 +1660,138 @@ window.MELIPOP_DATA = {
   ],
 
   /* ------------------------------------------------------------------------
+     ARCHIVED PROJECTS (Saved for later — restore into DATA.projects once photos are ready)
+     ------------------------------------------------------------------------ */
+  archivedProjects: [
+    {
+      id: 'el-viaje-de-aurelia',
+      title: 'El viaje de Aurelia',
+      scale: 'S',
+      subcategory: 'Games, toys and books',
+      featured: false,
+      year: 'Archive',
+      location: 'Caracas / Berlin',
+      role: 'Author & Designer',
+      studio: 'Melipop',
+      collaborators: 'Melipop',
+      client: 'Melipop',
+      image: '',
+      motif: 'book',
+      story:
+        'An illustrated narrative and book project crafted under Melipop, bridging visual storytelling, spatial imagination, and childhood curiosity.',
+      process:
+        'Narrative structure, illustration layout, editorial pacing, and print-format prototyping.',
+      outcome:
+        'Original Melipop book and story edition.',
+    },
+    {
+      id: 'chacao-dog-waste-strategy',
+      title: 'Dog Waste Collection Strategy',
+      scale: 'S',
+      subcategory: 'Object design and prototypes',
+      featured: false,
+      year: 'c. 2015',
+      location: 'Chacao, Caracas, Venezuela',
+      role: 'Design Team Lead, Product Designer & Project Manager',
+      studio: 'ProDiseño · Municipality of Chacao',
+      collaborators: 'Chacao Community',
+      client: 'Municipality of Chacao',
+      image: '',
+      motif: 'vessels',
+      story:
+        'Human-centered urban hygiene product and civic awareness strategy developed with ProDiseño to encourage responsible dog waste collection in public parks and sidewalks.',
+      process:
+        'Field research with pet owners, dispenser and signage prototyping, and community-tested behavioural nudges integrated into municipal street furniture.',
+      outcome:
+        'Civic collection system and public awareness toolkit designed for Chacao neighbourhoods.',
+    },
+    {
+      id: 'wooden-daybed',
+      title: 'Wooden Daybed',
+      scale: 'S',
+      subcategory: 'Object design and prototypes',
+      featured: false,
+      year: 'c. 2018–2021',
+      location: 'Germany',
+      role: 'Furniture Designer',
+      studio: 'Melipop',
+      collaborators: 'Melicia Planchart',
+      client: 'Independent Prototype',
+      image: '',
+      motif: 'daybed',
+      story:
+        'A low-slung timber daybed designed around rhythmic slats, calm proportion, and tactile honesty.',
+      process:
+        'Proportion studies, modular timber assembly drawings, and full-scale fabrication.',
+      outcome:
+        'Built wooden daybed prototype.',
+    },
+    {
+      id: 'paper-lamps',
+      title: 'Paper Lamps',
+      scale: 'S',
+      subcategory: 'Object design and prototypes',
+      featured: false,
+      year: 'Archive',
+      location: 'Berlin / Caracas',
+      role: 'Designer & Maker',
+      studio: 'Melipop',
+      collaborators: 'Melicia Planchart',
+      client: 'Independent Research / Prototype',
+      image: '',
+      motif: 'lantern',
+      story:
+        'Lightweight folded and assembled lighting objects investigating how planar sheets transform into luminous three-dimensional volumes.',
+      process:
+        'Parametric crease-pattern studies, paper-weight tests, light diffusion experiments, and hand-assembled prototypes.',
+      outcome:
+        'Series of functional lighting prototypes exploring structural origami and warm ambient glow.',
+    },
+    {
+      id: 'house-trinidad-tobago',
+      title: 'House in Trinidad and Tobago',
+      scale: 'L',
+      subcategory: 'Architecture',
+      featured: false,
+      year: 'Archive',
+      location: 'Trinidad and Tobago',
+      role: 'Architect',
+      studio: 'Melipop',
+      collaborators: 'Design by Melicia Planchart',
+      client: 'Private Client',
+      image: '',
+      motif: 'tropical',
+      story:
+        'A residential architecture project responding to tropical climate, cross-ventilation, and shaded indoor-outdoor living.',
+      process:
+        'Site and climate analysis, volumetric massing, architectural drawings, and shading envelope studies.',
+      outcome:
+        'Complete architectural design proposal.',
+    },
+    {
+      id: 'two-houses-los-chorros',
+      title: 'Two Houses in Los Chorros',
+      scale: 'L',
+      subcategory: 'Architecture',
+      featured: false,
+      year: 'Archive',
+      location: 'Los Chorros, Caracas, Venezuela',
+      role: 'Architect',
+      studio: 'Melipop',
+      collaborators: 'Design by Melicia Planchart',
+      client: 'Private Clients',
+      image: '',
+      motif: 'duo',
+      story:
+        'A pair of residences nestled in the verdant slopes of Los Chorros, negotiating topography, privacy, and framed garden views.',
+      process:
+        'Topographic section studies, structural grids, material tectonics, and architectural documentation.',
+      outcome:
+        'Architectural designs tailored to hillside living.',
+    },
+  ],
+
+  /* ------------------------------------------------------------------------
      RESEARCH AND TEACHING (PDF page 5)
      ------------------------------------------------------------------------ */
   researchAndTeaching: {
@@ -1937,87 +1935,103 @@ window.MELIPOP_DATA = {
   },
 
   /* ------------------------------------------------------------------------
-     SERVICES & PRICING (Concise, direct client-facing overview)
+     SERVICES & PRICING (Clean, zero-repetition client overview)
      ------------------------------------------------------------------------ */
   services: {
     intro: 'Spaces, architecture, objects, and workshops—designed to be built.',
     availability: 'Berlin & Worldwide · EN · ES · DE',
-    packages: [
+    roadmap: [
+      {
+        num: '01',
+        tag: '30 min · Free',
+        isFree: true,
+        accent: 'yellow',
+        title: 'Initial Consultation',
+        summary: 'Free 30-minute call to meet, walk through your space or idea, and see how we can work together.',
+      },
+      {
+        num: '02',
+        tag: '90 min · €350',
+        isFree: false,
+        accent: 'pink',
+        title: 'Requirements & Design Strategy',
+        summary: '90-minute session to clarify requirements, define design strategy, and estimate initial pricing & budget.',
+      },
+      {
+        num: '03',
+        tag: 'Tailored',
+        isFree: false,
+        accent: 'blue',
+        title: 'Individual Project Quote',
+        summary: 'Bespoke proposal with transparent scope, deliverables, timeline, and fee tailored to your project.',
+      },
+      {
+        num: '04',
+        tag: '3+ Reviews',
+        isFree: false,
+        accent: 'purple',
+        title: 'Collaborative Reviews',
+        summary: 'Three, or more, collaborative review sessions to refine every detail.',
+      },
+      {
+        num: '05',
+        tag: 'Final Handover',
+        isFree: false,
+        accent: 'yellow',
+        title: 'Project Delivery',
+        summary: 'Complete final project delivery.',
+      },
+    ],
+    list: [
       {
         id: 'curation',
         scale: 'M',
-        accent: 'pink',
-        tier: 'primary',
-        title: 'Space Curation — Furniture, Objects & Lighting',
-        summary: 'Curated selection of furniture, objects, lighting, textiles & colour palettes.',
-        tiers: [
-          { name: '30-min Initial Consultation', price: 'Free' },
-          { name: '90-min Curation Session', detail: 'Fast ideas, furniture & objects selection, lighting, colour & estimated budget range', price: '€350' },
-          { name: 'Full Space Curation', detail: 'Palette, furniture & objects selection, lighting & ready-to-buy list', price: 'Project-based quote' },
-        ],
-        topic: 'Space Curation · Furniture & Lighting',
-        cta: 'Curate My Space →',
-      },
-      {
-        id: 'interiors',
-        scale: 'M / L',
         accent: 'yellow',
-        tier: 'primary',
-        title: 'Interiors & Space Optimization',
-        summary: 'Spatial division, layout distribution, lighting, custom joinery & renovations.',
-        tiers: [
-          { name: '30-min Initial Consultation', price: 'Free' },
-          { name: '90-min Spatial Strategy Session', detail: 'Spatial division, distribution, lighting ideas, materials & estimated budget range', price: '€350' },
-          { name: 'Full Project & Renovation', detail: 'Spatial division, plans, elevations, lighting & custom joinery', price: 'Project-based quote' },
-        ],
-        topic: 'Spatial / Interior Project',
-        cta: 'Start an Interior →',
+        title: 'Space Curation',
+        summary: 'Furniture, objects, lighting, textiles, colour palette & ready-to-buy sourcing list.',
+        price: 'Project quote',
+        topic: 'Space Curation',
       },
       {
-        id: 'computational',
-        scale: 'XL',
-        accent: 'purple',
-        tier: 'secondary',
-        title: 'Computational Design, BIPV & BIM',
-        summary: 'Complex façades turned into buildable systems for studios & brands.',
-        tiers: [
-          { name: 'Consulting, BIPV & BIM Workflows', detail: 'Grasshopper · Rhino.Inside · Revit · Configurators', price: 'On request' },
+        id: 'renovation',
+        scale: 'M / L',
+        scales: [
+          { label: 'M', accent: 'yellow' },
+          { label: 'L', accent: 'blue' },
         ],
-        topic: 'Computational Design / BIPV / BIM',
-        cta: 'Book B2B Consult →',
+        accent: 'yellow',
+        title: 'Full Project & Renovation',
+        summary: 'Spatial division, layout optimization, plans, elevations & lighting.',
+        price: 'Project quote',
+        topic: 'Full Project & Renovation',
       },
       {
         id: 'products',
         scale: 'S',
         accent: 'pink',
-        tier: 'secondary',
         title: 'Products, Games & Objects',
-        summary: 'Tactile ideas from sketch to CNC, laser-cut, or small-batch production.',
-        tiers: [
-          { name: 'Concept, Prototyping & Editions', detail: '3D · fabrication files · custom games & objects', price: 'Custom quote' },
-        ],
-        topic: 'Product / Game Collaboration',
-        cta: 'Pitch a Product →',
+        summary: 'From design to fabrication—applying digital tools and digital fabrication (3D modeling, laser cutting, CNC & prototyping).',
+        price: 'Custom quote',
+        topic: 'Products, Games & Objects',
+      },
+      {
+        id: 'computational',
+        scale: 'XL',
+        accent: 'purple',
+        title: 'Computational Design & BIM',
+        summary: 'Complex geometry, large-scale projects & parametric workflows.',
+        price: 'On request',
+        topic: 'Computational Design & BIM',
       },
       {
         id: 'workshops',
         scale: 'R&T',
         accent: 'blue',
-        tier: 'secondary',
         title: 'Workshops & Talks',
-        summary: 'Hands-on sessions in parametric design, fabrication & playful making.',
-        tiers: [
-          { name: '1–2 Day Workshop', price: 'From €750' },
-          { name: 'Guest Lecture / Crit', price: 'From €350' },
-        ],
-        topic: 'Teaching / Workshop / Research',
-        cta: 'Invite Melicia →',
+        summary: '1–2 day hands-on parametric & making workshops (from €750) or guest lectures & crits (from €350).',
+        price: 'From €350',
+        topic: 'Workshops & Talks',
       },
-    ],
-    process: [
-      { num: '01', title: 'Brief', desc: 'Free 30-min call or send your space photos / files.' },
-      { num: '02', title: 'Proposal', desc: 'Fixed package or day rate with clear deliverables.' },
-      { num: '03', title: 'Build', desc: 'Drawings, 3D, or fabrication files ready to execute.' },
     ],
   },
 
@@ -2028,17 +2042,6 @@ window.MELIPOP_DATA = {
     intro:
       'Small-batch games, flat-pack objects, and upcoming studio editions by Melipop and Feli & Meli.',
     items: [
-      {
-        id: 'shop-chessboard',
-        title: 'DIY Laser-Cut Chessboard',
-        brand: 'Melipop',
-        category: 'Flat-Pack Game · 3 mm MDF',
-        status: 'Made to Order / Digital Files',
-        image: 'assets/images/chessboard-1.jpg',
-        motif: 'chess',
-        summary: 'Disassemblable 46 × 46 cm chessboard with 5 × 5 cm laser-engraved squares and a glue-free zigzag interlock seam for effortless flat-pack storage.',
-        details: 'Available made to order or as laser-cut digital files (DXF/SVG). Reach out to request a physical board or cutting files.',
-      },
       {
         id: 'shop-zooloriko-jaguar',
         title: 'Zooloriko — Jaguar',
@@ -2063,14 +2066,27 @@ window.MELIPOP_DATA = {
       },
       {
         id: 'shop-palanca',
+        isNextDrop: true,
+        dropLabel: 'Drop · 2027',
         title: 'WORKING TITLE',
         brand: 'Feli & Meli',
-        category: 'Card Game',
+        category: 'Tabletop Card Game',
         status: 'Release in 2027 · Waitlist',
         image: 'assets/images/palanca-1.jpg',
         motif: 'balance',
         summary: 'Fast-paced 3-round card-drafting game (2–5 players, 15–30 min) celebrating Venezuelan nature, places, culture, and sports—created jointly by Feliciano Palacios and Melicia Planchart.',
         details: 'Currently in prototyping and playtesting under Feli & Meli. Planned for release in 2027—join the waitlist for the first edition.',
+      },
+      {
+        id: 'shop-chessboard',
+        title: 'DIY Laser-Cut Chessboard',
+        brand: 'Melipop',
+        category: 'Flat-Pack Game · 3 mm MDF',
+        status: 'Made to Order / Digital Files',
+        image: 'assets/images/chessboard-1.jpg',
+        motif: 'chess',
+        summary: 'Disassemblable 46 × 46 cm chessboard with 5 × 5 cm laser-engraved squares and a glue-free zigzag interlock seam for effortless flat-pack storage.',
+        details: 'Available made to order or as laser-cut digital files (DXF/SVG). Reach out to request a physical board or cutting files.',
       },
     ],
     zoolorikoSeries: [
@@ -2334,30 +2350,27 @@ window.MELIPOP_DATA = {
     profile:
       'Melipop is a spatial and product design practice founded by Melicia Planchart — Architect, M.Eng. Computational Designer, and Lecturer based in Berlin. Working across Germany and Venezuela, the studio bridges architecture, interior concepts, product design, digital fabrication, and academic teaching.',
     trajectory: [
-      'Architect — Universidad Central de Venezuela (FAU UCV) & Lecturer in Object and Parametric Design',
-      'Product Designer — ProDiseño (urban furniture and urban services)',
-      'Architect & Project Manager — GLOCALSTUDIO (Caracas/Budapest) & LAB.PRO.FAB',
-      'M.Eng. Integrated Design (Computational Design) & Research Assistant — TH-OWL, Germany',
-      'Computational Design Lead — AVANCIS GmbH (Building Skins / Solar Façades)',
-      'Founder & Independent Design Consultant — Melipop (Caracas 2015 → independent practice, Berlin)',
+      'Architect, Researcher & Lecturer — FAU UCV, Caracas',
+      'Product, Social & Design Innovation — ProDiseño + UCAB',
+      'Architect & Project Coordination — Independent, GLOCALSTUDIO & LAB.PRO.FAB',
+      'M.Eng. Integrated Design (Computational Design) — TH-OWL, Germany',
+      'Computational Design Lead — AVANCIS GmbH',
+      'Founder & Design Consultant — Melipop, Berlin',
     ],
     cv: {
-      education: [
-        'M.Eng. Master of Integrated Design (Profile: Computational Design) — TH-OWL, Germany',
-        'Architect — Universidad Central de Venezuela (UCV)',
-        'Product Management & Development Studies — IU Akademie, Germany',
-        'Design & Social Innovation Studies · Entrepreneurship Program (Berlin) · Mechanical Engineering',
+      furtherStudies: [
+        'Product Management & Development — IU Akademie, Germany',
+        'Entrepreneurship Program — Berlin',
+        'Mechanical Engineering Studies',
       ],
-      experience: [
-        'Computational Design Lead — AVANCIS GmbH (Solar Façades / Building Skins)',
-        'Founder & Independent Design Consultant — Berlin',
-        'Architect & Project Manager — GLOCALSTUDIO & LAB.PRO.FAB',
-        'Research Assistant — TH-OWL, Germany · Lecturer — UCV, Venezuela · Product Designer — ProDiseño',
+      languages: [
+        'English · Spanish · German',
+        'Based in Berlin · Working across Europe & Latin America',
       ],
       skills: {
-        Technical: ['Grasshopper', 'Rhino 3D', 'Rhino.Inside', 'Revit / BIM', 'Shape & Geometry Optimization', 'CFD & Solar Simulation', 'CNC / Laser Cutting', '3D Printing'],
-        Design: ['Architectural & Spatial Design', 'Interior Concepts & Lighting', 'Furniture & Product Design', 'Digital Product & UX Prototyping'],
-        Leadership: ['Computational Team Lead', 'Product Ownership', 'Project Coordination', 'Teaching & Mentoring', 'Entrepreneurial Mindset'],
+        Technical: ['Grasshopper', 'Rhino 3D', 'Rhino.Inside', 'Revit / BIM', 'Geometry Optimization', 'CFD & Solar Simulation', 'CNC / Laser Cutting', '3D Printing'],
+        Design: ['Architecture & Spatial Design', 'Interior Concepts & Lighting', 'Furniture & Product Design', 'UX & Product Prototyping'],
+        Leadership: ['Computational Team Lead', 'Product Ownership', 'Project Coordination', 'Teaching & Mentoring'],
       },
     },
     creditsStatement:

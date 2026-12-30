@@ -130,6 +130,11 @@
         </div>
         <div class="project-card-media">
           ${renderMedia(project)}
+          ${
+            project.nextDropBadge
+              ? `<span class="project-drop-sticker"><span class="project-drop-sticker-star" aria-hidden="true">✦</span> ${escapeHtml(project.nextDropBadge)}</span>`
+              : ''
+          }
         </div>
         <div class="project-card-body">
           <h3 class="project-card-title">${escapeHtml(project.title)}</h3>
@@ -819,124 +824,95 @@
           <span class="eyebrow">Services · ${escapeHtml(sv.availability)}</span>
           <h1 class="section-title services-banner-title">${renderSketchTitle('Services', 'SERVICES')}</h1>
           <p class="section-lead">${escapeHtml(sv.intro)}</p>
-          <div class="services-banner-actions" style="margin-top:1.35rem;">
-            ${
-              links.bookingUrl
-                ? `<a href="${escapeHtml(links.bookingUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">Book Free 30-min Call ↗</a>`
-                : `<button type="button" class="btn btn-yellow" data-inquire-topic="Free 30-min Intro Call">Book Free 30-min Call →</button>`
-            }
-            <button type="button" class="btn services-email-btn" data-inquire-topic="General Inquiry">Send Project Brief ↓</button>
-          </div>
         </div>
       </section>
 
       <section class="section" id="services-packages">
         <div class="container">
-          <div class="services-grid">
-            ${sv.packages
-              .filter((pkg) => pkg.tier === 'primary')
-              .map(
-                (pkg) => `
-              <article class="service-card is-accent-${escapeHtml(pkg.accent)}">
-                <div class="service-card-top">
-                  <span class="service-scale-pill is-${escapeHtml(pkg.accent)}">${escapeHtml(pkg.scale)}</span>
-                </div>
-                <h3>${escapeHtml(pkg.title)}</h3>
-                <p class="service-summary">${escapeHtml(pkg.summary)}</p>
-
-                <ul class="service-tiers">
-                  ${pkg.tiers
-                    .map(
-                      (tier) => `
-                    <li class="service-tier">
-                      <div class="service-tier-head">
-                        <strong>${escapeHtml(tier.name)}</strong>
-                        <span class="service-price">${escapeHtml(tier.price)}</span>
-                      </div>
-                      ${tier.detail ? `<p>${escapeHtml(tier.detail)}</p>` : ''}
-                    </li>
-                  `
-                    )
-                    .join('')}
-                </ul>
-
-                <div class="service-card-foot">
-                  <button type="button" class="btn btn-primary service-inquire-btn" data-inquire-topic="${escapeHtml(pkg.topic)}">
-                    ${escapeHtml(pkg.cta)}
-                  </button>
-                </div>
-              </article>
-            `
-              )
-              .join('')}
-          </div>
-
-          <div class="services-grid services-grid--three">
-            ${sv.packages
-              .filter((pkg) => pkg.tier !== 'primary')
-              .map(
-                (pkg) => `
-              <article class="service-card is-accent-${escapeHtml(pkg.accent)}">
-                <div class="service-card-top">
-                  <span class="service-scale-pill is-${escapeHtml(pkg.accent)}">${escapeHtml(pkg.scale)}</span>
-                </div>
-                <h3>${escapeHtml(pkg.title)}</h3>
-                <p class="service-summary">${escapeHtml(pkg.summary)}</p>
-
-                <ul class="service-tiers">
-                  ${pkg.tiers
-                    .map(
-                      (tier) => `
-                    <li class="service-tier">
-                      <div class="service-tier-head">
-                        <strong>${escapeHtml(tier.name)}</strong>
-                        <span class="service-price">${escapeHtml(tier.price)}</span>
-                      </div>
-                      ${tier.detail ? `<p>${escapeHtml(tier.detail)}</p>` : ''}
-                    </li>
-                  `
-                    )
-                    .join('')}
-                </ul>
-
-                <div class="service-card-foot">
-                  <button type="button" class="btn btn-primary service-inquire-btn" data-inquire-topic="${escapeHtml(pkg.topic)}">
-                    ${escapeHtml(pkg.cta)}
-                  </button>
-                </div>
-              </article>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-bordered">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">How It Works</h2>
+          <div class="services-block">
+            <div class="roadmap-head">
+              <div>
+                <span class="eyebrow">01 · Project Roadmap</span>
+              </div>
+              ${
+                links.bookingUrl
+                  ? `<a href="${escapeHtml(links.bookingUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-yellow">Book Free Initial Consultation ↗</a>`
+                  : `<button type="button" class="btn btn-yellow" data-inquire-topic="Free 30-min Initial Consultation">Book Free Initial Consultation →</button>`
+              }
+            </div>
+            <div class="roadmap-journey">
+              <svg class="roadmap-wave-svg" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="roadmap-flow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#C9E600" />
+                    <stop offset="35%" stop-color="#FF4A1C" />
+                    <stop offset="70%" stop-color="#0033D6" />
+                    <stop offset="100%" stop-color="#8B5CF6" />
+                  </linearGradient>
+                  <path id="roadmap-curve-path" d="M 30 88 C 65 68, 90 68, 120 68 C 220 68, 260 112, 360 112 C 460 112, 500 68, 600 68 C 700 68, 740 112, 840 112 C 940 112, 980 68, 1080 68 C 1118 68, 1146 76, 1175 88" />
+                </defs>
+                <use href="#roadmap-curve-path" class="roadmap-wave-base" />
+                <use href="#roadmap-curve-path" class="roadmap-wave-flow" stroke="url(#roadmap-flow-grad)" />
+                <circle class="roadmap-wave-dot" r="5.5" fill="#FF4A1C">
+                  <animateMotion dur="7.5s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#roadmap-curve-path" />
+                  </animateMotion>
+                </circle>
+              </svg>
+              <ol class="services-roadmap">
+                ${sv.roadmap
+                  .map(
+                    (step, idx) => `
+                  <li class="roadmap-step is-accent-${escapeHtml(step.accent)} ${idx % 2 === 1 ? 'is-wave-low' : 'is-wave-high'}" style="--step-idx:${idx};">
+                    <div class="roadmap-orb" aria-hidden="true">
+                      <span class="roadmap-orb-aura"></span>
+                      <span class="roadmap-orb-ring"></span>
+                      <span class="roadmap-orb-core">${escapeHtml(step.num)}</span>
+                    </div>
+                    <div class="roadmap-step-body">
+                      <span class="roadmap-tag ${step.isFree ? 'is-free' : ''}">${escapeHtml(step.tag)}</span>
+                      <h3>${escapeHtml(step.title)}</h3>
+                      <p>${escapeHtml(step.summary)}</p>
+                    </div>
+                  </li>
+                `
+                  )
+                  .join('')}
+              </ol>
             </div>
           </div>
-          <div class="process-grid">
-            ${sv.process
-              .map(
-                (step) => `
-              <div class="process-step">
-                <span class="research-num">${escapeHtml(step.num)}</span>
-                <h3>${escapeHtml(step.title)}</h3>
-                <p>${escapeHtml(step.desc)}</p>
-              </div>
-            `
-              )
-              .join('')}
+
+          <div class="services-block services-block--list">
+            <span class="eyebrow">02 · Project Services</span>
+            <ul class="services-list">
+              ${sv.list
+                .map(
+                  (item) => `
+                <li class="service-row">
+                  ${
+                    item.scales && item.scales.length
+                      ? `<span class="service-scale-pair">${item.scales
+                          .map((sc) => `<span class="service-scale-pill is-${escapeHtml(sc.accent)}">${escapeHtml(sc.label)}</span>`)
+                          .join('')}</span>`
+                      : `<span class="service-scale-pill is-${escapeHtml(item.accent)}">${escapeHtml(item.scale)}</span>`
+                  }
+                  <div class="service-row-main">
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <p>${escapeHtml(item.summary)}</p>
+                  </div>
+                  <span class="service-row-price">${escapeHtml(item.price)}</span>
+                  <button type="button" class="rect-btn service-row-cta" data-inquire-topic="${escapeHtml(item.topic)}">Inquire →</button>
+                </li>
+              `
+                )
+                .join('')}
+            </ul>
           </div>
 
           <div class="services-contact-panel" id="services-contact">
             <div class="services-contact-intro">
-              <span class="eyebrow">Direct Inquiry</span>
-              <h3>Ready to start?</h3>
+              <span class="eyebrow">03 · Direct Inquiry</span>
+              <h3>Tell us about your space or project</h3>
               <p>${escapeHtml(sv.availability)} · Replies within 48 h.</p>
               <a href="mailto:${escapeHtml(links.email)}" class="btn btn-blue" style="margin-top:1rem;">${escapeHtml(links.email)}</a>
             </div>
@@ -954,18 +930,18 @@
               <div class="field">
                 <label for="c-topic">Service</label>
                 <select id="c-topic" name="topic">
-                  <option>Free 30-min Intro Call</option>
-                  <option>Space Curation · Furniture &amp; Lighting</option>
-                  <option>Spatial / Interior Project</option>
-                  <option>Computational Design / BIPV / BIM</option>
-                  <option>Product / Game Collaboration</option>
+                  <option>Free 30-min Initial Consultation</option>
+                  <option>Space Curation</option>
+                  <option>Full Project &amp; Renovation</option>
+                  <option>Products, Games &amp; Objects</option>
+                  <option>Computational Design &amp; BIM</option>
+                  <option>Workshops &amp; Talks</option>
                   <option>Shop Edition Inquiry</option>
-                  <option>Teaching / Workshop / Research</option>
                   <option>General Inquiry</option>
                 </select>
               </div>
               <div class="field">
-                <label for="c-message">Project brief</label>
+                <label for="c-message">Message</label>
                 <textarea id="c-message" name="message" required placeholder="Location, scope, rough timeline..."></textarea>
               </div>
               <button type="submit" class="btn btn-primary" style="justify-content:center;">Send Inquiry →</button>
@@ -1088,10 +1064,10 @@
         <div class="container">
           <div class="zoo-drops-header">
             <div>
-              <span class="eyebrow">Zooloriko° · Next to Come · Amazonas Collection</span>
-              <h2 class="section-title" style="margin-top:0.35rem;">Next Drops</h2>
-              <p class="section-lead" style="margin-top:0.45rem; max-width:60ch;">
-                Upcoming Venezuelan Amazon flat-pack sculptures in recycled greyboard. Explore each animal’s wild story or join the drop waitlist.
+              <span class="eyebrow">Upcoming Editions · Amazonas Collection</span>
+              <h2 class="section-title" style="margin-top:0.35rem;">Next Drops — Zooloriko°</h2>
+              <p class="section-lead" style="margin-top:0.45rem; max-width:62ch;">
+                Five upcoming flat-pack 3D wildlife kits currently in prototyping and production prep. Inspect each species and join the drop waitlist.
               </p>
             </div>
           </div>
@@ -1400,12 +1376,21 @@
             ${DATA.shop.items
               .map(
                 (item) => `
-              <button type="button" class="shop-card" data-open-shop="${escapeHtml(item.id)}">
+              <button type="button" class="shop-card ${item.isNextDrop ? 'shop-card--drop' : ''}" data-open-shop="${escapeHtml(item.id)}">
                 <div class="project-card-scale-bar" data-scale="S">
                   <span class="card-scale-letter">${renderCutoutScaleLetter('S')}</span>
-                  <span class="card-scale-label">${renderSketchTitle('Edition', 'EDITION')}</span>
+                  <span class="card-scale-label">${
+                    item.isNextDrop
+                      ? renderSketchTitle('Next Drop', 'NEXT DROP')
+                      : renderSketchTitle('Edition', 'EDITION')
+                  }</span>
                 </div>
                 <div class="shop-card-media">
+                  ${
+                    item.isNextDrop
+                      ? `<span class="zoo-drop-pill is-edition">${escapeHtml(item.dropLabel || 'Next Drop')}</span>`
+                      : ''
+                  }
                   ${renderMedia(item, 'S')}
                 </div>
                 <div class="shop-card-body">
@@ -1416,6 +1401,27 @@
             `
               )
               .join('')}
+            ${
+              getZoolorikoSeries(true).length
+                ? `
+              <button type="button" class="shop-card shop-card--next-drops" data-scroll-to="shop-next-drops">
+                <div class="shop-drops-card-strip" aria-hidden="true">
+                  ${getZoolorikoSeries(true)
+                    .map((a) => {
+                      const img = (a.views && a.views[a.defaultAngle || 'photo']) || '';
+                      return img ? `<img class="is-zoo-thumb" src="${escapeHtml(img)}" alt="" loading="lazy" />` : '';
+                    })
+                    .join('')}
+                </div>
+                <div class="shop-drops-card-body">
+                  <span class="shop-drops-kicker">ZOOLORIKO° AMAZONAS · 5 UPCOMING SPECIES</span>
+                  <h2 class="shop-drops-title">Next Drops ↓</h2>
+                  <p class="shop-drops-sub">Explore the 5 upcoming 3D flat-pack wildlife kits</p>
+                </div>
+              </button>
+            `
+                : ''
+            }
           </div>
         </div>
       </section>
@@ -1429,6 +1435,28 @@
      ------------------------------------------------------------------------ */
   function renderStudio() {
     const st = DATA.studio;
+    const partners = st.collaborators.filter((c) => c.type === 'person');
+    const orgs = st.collaborators.filter((c) => c.type !== 'person');
+    const renderCollabItem = (c, idx, isClone) => {
+      const sub = c.role ? `${c.role} · ${c.context}` : c.context;
+      const dotAccents = ['yellow', 'pink', 'blue', 'purple'];
+      const dot = dotAccents[idx % dotAccents.length];
+      const cloneAttrs = isClone ? ' tabindex="-1" aria-hidden="true"' : '';
+      const inner = `
+        <span class="collab-dot is-${dot}" aria-hidden="true"></span>
+        <span class="collab-marquee-text">
+          <strong>${escapeHtml(c.name)}</strong>
+          <span>${escapeHtml(sub)}</span>
+        </span>
+      `;
+      if (c.href) {
+        return `<a href="${escapeHtml(c.href)}" class="collab-marquee-item"${cloneAttrs}>${inner}</a>`;
+      }
+      return `<button type="button" class="collab-marquee-item" ${c.projectId ? `data-open-project="${escapeHtml(c.projectId)}"` : ''}${cloneAttrs}>${inner}</button>`;
+    };
+
+    const trajAccents = ['yellow', 'pink', 'blue', 'purple', 'yellow', 'pink'];
+
     return `
       <section class="page-banner banner-studio">
         <div class="container">
@@ -1440,22 +1468,29 @@
 
       <section class="section">
         <div class="container studio-layout">
-          <div>
+          <div class="studio-main-col">
             <span class="eyebrow">Profile</span>
             <p class="profile-statement" style="margin-top:0.6rem;">${escapeHtml(st.profile)}</p>
 
-            <div style="margin-top:2.5rem;">
+            <div class="studio-block">
               <span class="eyebrow">Selected Trajectory</span>
-              <ol class="trajectory-list" style="margin-top:0.85rem;">
+              <ol class="trajectory-timeline">
                 ${st.trajectory
-                  .map(
-                    (step, i) => `
-                  <li>
-                    <span class="trajectory-index">0${i + 1}</span>
-                    <strong>${escapeHtml(step)}</strong>
+                  .map((step, i) => {
+                    const parts = step.split(' — ');
+                    const role = parts[0] || step;
+                    const place = parts.slice(1).join(' — ');
+                    const dot = trajAccents[i % trajAccents.length];
+                    return `
+                  <li class="trajectory-item" style="--t-idx:${i};">
+                    <span class="trajectory-node is-${dot}" aria-hidden="true"></span>
+                    <div class="trajectory-copy">
+                      <strong>${escapeHtml(role)}</strong>
+                      ${place ? `<span class="trajectory-place">${escapeHtml(place)}</span>` : ''}
+                    </div>
                   </li>
-                `
-                  )
+                `;
+                  })
                   .join('')}
               </ol>
             </div>
@@ -1463,19 +1498,19 @@
             ${
               st.cv
                 ? `
-              <div id="studio-cv" style="margin-top:2.75rem;">
+              <div id="studio-cv" class="studio-block">
                 <span class="eyebrow">Short CV &amp; Capabilities</span>
                 <div class="cv-grid">
                   <div class="cv-block">
-                    <h4>Education</h4>
+                    <h4>Further Studies</h4>
                     <ul class="clean-list">
-                      ${st.cv.education.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                      ${(st.cv.furtherStudies || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
                     </ul>
                   </div>
                   <div class="cv-block">
-                    <h4>Experience</h4>
+                    <h4>Languages &amp; Base</h4>
                     <ul class="clean-list">
-                      ${st.cv.experience.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                      ${(st.cv.languages || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
                     </ul>
                   </div>
                 </div>
@@ -1498,7 +1533,7 @@
                 : ''
             }
 
-            <div id="studio-publications" style="margin-top:2.75rem;">
+            <div id="studio-publications" class="studio-block">
               <details class="studio-pub-accordion" id="studio-pub-accordion">
                 <summary class="studio-pub-summary">
                   <div class="studio-pub-summary-left">
@@ -1522,56 +1557,29 @@
               </details>
             </div>
 
-            <div id="studio-collaborators" style="margin-top:2.75rem;">
-              <span class="eyebrow">Project Partners &amp; Credits</span>
-              <p style="color:var(--ink-muted); margin:0.65rem 0 0;">${escapeHtml(st.creditsStatement)}</p>
+            <div id="studio-collaborators" class="studio-block">
+              <div class="collab-head">
+                <span class="eyebrow">Collaborators &amp; Partners</span>
+                <span class="collab-hint">Hover to pause · Click to open project</span>
+              </div>
 
-              <div class="collab-group">
+              <div class="collab-marquee-group">
                 <span class="collab-group-label">Project Partners</span>
-                <div class="collaborator-chips">
-                  ${st.collaborators
-                    .filter((c) => c.type === 'person')
-                    .map(
-                      (c) => `
-                    <button
-                      type="button"
-                      class="collab-chip is-partner"
-                      ${c.projectId ? `data-open-project="${escapeHtml(c.projectId)}"` : ''}
-                    >
-                      <strong>${escapeHtml(c.name)}</strong>
-                      <span>${escapeHtml(c.role ? `${c.role} · ${c.context}` : c.context)}</span>
-                    </button>
-                  `
-                    )
-                    .join('')}
+                <div class="collab-marquee">
+                  <div class="collab-track">
+                    ${partners.map((c, idx) => renderCollabItem(c, idx, false)).join('')}
+                    ${partners.map((c, idx) => renderCollabItem(c, idx, true)).join('')}
+                  </div>
                 </div>
               </div>
 
-              <div class="collab-group">
+              <div class="collab-marquee-group">
                 <span class="collab-group-label">Studios &amp; Institutions</span>
-                <div class="collaborator-chips">
-                  ${st.collaborators
-                    .filter((c) => c.type !== 'person')
-                    .map((c) =>
-                      c.href
-                        ? `
-                    <a href="${escapeHtml(c.href)}" class="collab-chip is-link">
-                      <strong>${escapeHtml(c.name)}</strong>
-                      <span>${escapeHtml(c.context)}</span>
-                    </a>
-                  `
-                        : `
-                    <button
-                      type="button"
-                      class="collab-chip is-link"
-                      ${c.projectId ? `data-open-project="${escapeHtml(c.projectId)}"` : ''}
-                    >
-                      <strong>${escapeHtml(c.name)}</strong>
-                      <span>${escapeHtml(c.context)}</span>
-                    </button>
-                  `
-                    )
-                    .join('')}
+                <div class="collab-marquee">
+                  <div class="collab-track is-reverse">
+                    ${orgs.map((c, idx) => renderCollabItem(c, idx + 1, false)).join('')}
+                    ${orgs.map((c, idx) => renderCollabItem(c, idx + 1, true)).join('')}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1604,8 +1612,6 @@
                 <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">ResearchGate ↗</a>
                 <a href="#studio/cv" class="btn btn-yellow">Short CV ↓</a>
                 <a href="mailto:${escapeHtml(st.links.email)}" class="btn btn-pink">Email Studio</a>
-                <a href="#studio/publications" class="btn">Papers &amp; Pubs</a>
-                <a href="#studio/collaborators" class="btn">Collaborators</a>
               </div>
             </div>
 
@@ -1975,10 +1981,10 @@
       modalStartBtn.addEventListener('click', () => {
         const sc = modalStartBtn.dataset.projectScale;
         const topicMap = {
-          S: 'Product / Game Collaboration',
-          M: 'Spatial / Interior Project',
-          L: 'Spatial / Interior Project',
-          XL: 'Computational Design / BIPV / BIM',
+          S: 'Products, Games & Objects',
+          M: 'Full Project & Renovation',
+          L: 'Full Project & Renovation',
+          XL: 'Computational Design & BIM',
         };
         state.pendingTopic = topicMap[sc] || 'General Inquiry';
         closeModal();
@@ -2024,7 +2030,7 @@
         <div class="detail-block">
           <div class="detail-block-label">Request / Waitlist</div>
           <p style="margin-bottom:1rem;">Interested in <strong>${escapeHtml(item.title)}</strong>? Write to the studio for current availability or digital files.</p>
-          <button type="button" class="btn btn-pink" id="modal-inquire-link">Buy this edition →</button>
+          <button type="button" class="btn btn-pink" id="modal-inquire-link">${item.isNextDrop ? 'Notify me / Join Waitlist →' : 'Buy this edition →'}</button>
         </div>
       </div>
     `;
@@ -2427,6 +2433,14 @@
     mainEl.querySelectorAll('[data-open-shop]').forEach((btn) => {
       btn.addEventListener('click', () => {
         openShopModal(btn.dataset.openShop);
+      });
+    });
+
+    // Smooth scroll jump cards (e.g. Shop -> Next Drops ↓)
+    mainEl.querySelectorAll('[data-scroll-to]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.scrollTo);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
