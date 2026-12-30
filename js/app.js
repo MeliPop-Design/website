@@ -29,6 +29,9 @@
     homeCategory: 'ALL',
     studentScale: 'ALL',
     activeModalProject: null,
+    zooFilter: 'all',    // 'all' | 'aves' | 'tierra'
+    zooTeaser: false,
+    zooAngles: {},
   };
 
   let tvBarsIdleTimer = null;
@@ -615,7 +618,42 @@
     `;
   }
 
-  function renderPublicationsList(publications, fallbackUrl) {
+  function renderPublicationsList(publications, fallbackUrl, options = {}) {
+    const compact = Boolean(options.compact);
+    if (compact) {
+      return `
+        <ol class="publications-list is-compact">
+          ${publications
+            .map((pub, i) => {
+              const num = String(i + 1).padStart(2, '0');
+              const href = pub.url || fallbackUrl;
+              const metaParts = [pub.type, pub.authors, pub.venue].filter(Boolean);
+              return `
+                <li class="pub-item-compact">
+                  <details class="pub-row-details">
+                    <summary class="pub-row-summary">
+                      <span class="pub-num">${num}</span>
+                      <span class="pub-summary-title">${escapeHtml(pub.title)}</span>
+                      <span class="pub-row-chevron" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="pub-row-body">
+                      ${pub.year ? `<div class="pub-meta"><strong>${escapeHtml(pub.year)}</strong>${metaParts.length ? ` · ${escapeHtml(metaParts.join(' · '))}` : ''}</div>` : metaParts.length ? `<div class="pub-meta">${escapeHtml(metaParts.join(' · '))}</div>` : ''}
+                      ${pub.desc ? `<p class="pub-desc">${escapeHtml(pub.desc)}</p>` : ''}
+                      <div class="pub-row-actions">
+                        <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="rect-btn pub-link-btn">
+                          Read on ResearchGate ↗
+                        </a>
+                      </div>
+                    </div>
+                  </details>
+                </li>
+              `;
+            })
+            .join('')}
+        </ol>
+      `;
+    }
+
     return `
       <ol class="publications-list">
         ${publications
@@ -940,6 +978,410 @@
   }
 
   /* ------------------------------------------------------------------------
+     ZOOLORIKO° SERIES & NEXT DROPS HELPERS
+     ------------------------------------------------------------------------ */
+  function getZoolorikoSeries(onlyNextDrops) {
+    const all = (DATA.shop && DATA.shop.zoolorikoSeries) || [];
+    return onlyNextDrops ? all.filter((a) => a.isNextDrop) : all;
+  }
+
+  function getZooAngle(animal) {
+    const stored = state.zooAngles[animal.id];
+    if (stored && animal.views && animal.views[stored]) return stored;
+    return animal.defaultAngle || Object.keys(animal.views || {})[0] || 'iso';
+  }
+
+  function getZooAngleLabel(key, short) {
+    const mapShort = { photo: 'Box', iso: '3D', side: 'Side', rear: '3/4', sheet: 'Sheet' };
+    const mapLong = {
+      photo: 'Packaging / Photo',
+      iso: '3D Isometric',
+      side: 'Side View',
+      rear: '3/4 Rear',
+      sheet: 'Flat-Pack Sheet',
+    };
+    return (short ? mapShort[key] : mapLong[key]) || key;
+  }
+
+  function isZooPhotoView(animal, angleKey) {
+    const src = (animal.views && animal.views[angleKey]) || '';
+    return angleKey === 'photo' || angleKey === 'sheet' || /\.jpg$/i.test(src);
+  }
+
+  function renderZoolorikoAnimalCard(animal, { teaserMode = false } = {}) {
+    const angle = getZooAngle(animal);
+    const imgSrc = (animal.views && animal.views[angle]) || '';
+    const isPhoto = isZooPhotoView(animal, angle);
+    const viewKeys = Object.keys(animal.views || {});
+
+    return `
+      <article class="zoo-animal-card ${teaserMode ? 'is-teaser' : ''}" data-open-zoo-animal="${escapeHtml(animal.id)}" tabindex="0" role="button" aria-label="Explore ${escapeHtml(animal.name)} 3D kit">
+        <div class="zoo-stage ${isPhoto ? 'is-photo' : ''}">
+          <div class="zoo-stage-grid" aria-hidden="true"></div>
+          <div class="zoo-stage-top">
+            <span class="zoo-drop-pill ${animal.isNextDrop ? 'is-drop' : 'is-edition'}">${escapeHtml(animal.drop)}</span>
+            ${
+              viewKeys.length > 1
+                ? `<div class="zoo-angle-pills" role="group" aria-label="Switch view for ${escapeHtml(animal.name)}">
+                    ${viewKeys
+                      .map(
+                        (k) => `
+                      <button type="button" class="zoo-angle-btn ${angle === k ? 'is-active' : ''}" data-zoo-angle-animal="${escapeHtml(animal.id)}" data-zoo-angle="${escapeHtml(k)}">
+                        ${escapeHtml(getZooAngleLabel(k, true))}
+                      </button>
+                    `
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+          </div>
+
+          <img
+            src="${escapeHtml(imgSrc)}"
+            alt="${escapeHtml(animal.name)} — ${escapeHtml(getZooAngleLabel(angle, false))}"
+            class="zoo-stage-img ${isPhoto ? 'is-cover' : 'is-cutout'} ${teaserMode ? 'zoo-teaser-silhouette' : ''}"
+            loading="lazy"
+          />
+
+          ${
+            teaserMode
+              ? `<span class="zoo-teaser-hint">Hover to reveal</span>`
+              : ''
+          }
+
+          <div class="zoo-palette-dots" aria-hidden="true">
+            ${(animal.palette || []).map((c) => `<span style="background:${escapeHtml(c)}"></span>`).join('')}
+          </div>
+        </div>
+
+        <div class="zoo-card-body">
+          <div class="zoo-card-head">
+            <h3 class="zoo-card-title">${escapeHtml(animal.name)}<span class="zoo-deg">°</span></h3>
+            <span class="zoo-card-badge" style="border-color:${escapeHtml(animal.accent)}; color:${escapeHtml(animal.accent)};">${escapeHtml(animal.badge)}</span>
+          </div>
+          <p class="zoo-card-sci">${escapeHtml(animal.scientific)} · ${escapeHtml(animal.habitat)}</p>
+          <p class="zoo-card-desc">${escapeHtml(animal.description)}</p>
+
+          <div class="zoo-specs-row">
+            ${(animal.wildStats || [])
+              .map(
+                (st) => `<div><strong>${escapeHtml(st.value)}</strong><span>${escapeHtml(st.label)}</span></div>`
+              )
+              .join('')}
+          </div>
+
+          <div class="zoo-card-foot">
+            <span class="zoo-card-cta">${animal.isNextDrop ? 'Explore Species &amp; Notify →' : 'Explore Species →'}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderZoolorikoNextDropsSection() {
+    const allDrops = getZoolorikoSeries(true);
+    if (!allDrops.length) return '';
+
+    return `
+      <section class="section section-bordered zoo-next-drops-section" id="shop-next-drops">
+        <div class="container">
+          <div class="zoo-drops-header">
+            <div>
+              <span class="eyebrow">Zooloriko° · Next to Come · Amazonas Collection</span>
+              <h2 class="section-title" style="margin-top:0.35rem;">Next Drops</h2>
+              <p class="section-lead" style="margin-top:0.45rem; max-width:60ch;">
+                Upcoming Venezuelan Amazon flat-pack sculptures in recycled greyboard. Explore each animal’s wild story or join the drop waitlist.
+              </p>
+            </div>
+          </div>
+
+          <div class="zoo-series-grid">
+            ${allDrops.map((a) => renderZoolorikoAnimalCard(a, { teaserMode: false })).join('')}
+          </div>
+
+          <div class="zoo-roadmap-box">
+            <div class="zoo-roadmap-head">
+              <span class="eyebrow">Release Roadmap · Amazonas Series (${allDrops.length}/${allDrops.length} Designed)</span>
+            </div>
+            <div class="zoo-roadmap-rail">
+              ${allDrops
+                .map(
+                  (a) => `
+                <button type="button" class="zoo-roadmap-item" data-open-zoo-animal="${escapeHtml(a.id)}">
+                  <span class="zoo-roadmap-drop">${escapeHtml(a.drop)}</span>
+                  <strong>${escapeHtml(a.name)}°</strong>
+                  <span class="zoo-roadmap-meta">${escapeHtml(a.roadmapNote || a.habitat)}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function openZoolorikoAnimalModal(animalId, returnProjectId) {
+    const all = getZoolorikoSeries(false);
+    const animal = all.find((a) => a.id === animalId);
+    if (!animal) return;
+
+    let activeAngle = getZooAngle(animal);
+    let factIdx = 0;
+    let uvOn = false;
+
+    const renderInspector = () => {
+      const viewKeys = Object.keys(animal.views || {});
+      const imgSrc = (animal.views && animal.views[activeAngle]) || '';
+      const isPhoto = isZooPhotoView(animal, activeAngle);
+      const facts = animal.facts || [];
+
+      modalBreadcrumb.innerHTML = `
+        <span class="brand-pill">ZOOLORIKO°</span>
+        <span>${escapeHtml(animal.drop)}</span>
+        <span>·</span>
+        <span>${escapeHtml(animal.badge)}</span>
+      `;
+
+      modalBody.innerHTML = `
+        ${
+          returnProjectId
+            ? `<div class="zoo-modal-back-row">
+                 <button type="button" class="rect-btn" id="zoo-back-to-project">← Back to Zooloriko Series</button>
+               </div>`
+            : ''
+        }
+
+        <div class="zoo-inspector-stage ${isPhoto ? 'is-photo' : ''} ${uvOn ? 'is-uv-bg' : ''}">
+          <div class="zoo-stage-grid" aria-hidden="true"></div>
+          ${
+            animal.uvEasterEgg
+              ? `<button type="button" class="zoo-uv-toggle ${uvOn ? 'is-active' : ''}" id="zoo-uv-toggle">
+                   ${uvOn ? '✦ UV Light Active' : '✦ Test UV Glow'}
+                 </button>`
+              : ''
+          }
+          <img
+            src="${escapeHtml(imgSrc)}"
+            alt="${escapeHtml(animal.name)} — ${escapeHtml(getZooAngleLabel(activeAngle, false))}"
+            class="zoo-inspector-img ${isPhoto ? 'is-cover' : 'is-cutout'} ${uvOn ? 'zoo-uv-glow' : ''}"
+          />
+          ${
+            viewKeys.length > 1
+              ? `<div class="zoo-inspector-angles" role="group" aria-label="Angle selector">
+            ${viewKeys
+              .map(
+                (k) => `
+              <button type="button" class="filter-pill ${activeAngle === k ? 'is-active' : ''}" data-inspector-angle="${escapeHtml(k)}">
+                ${escapeHtml(getZooAngleLabel(k, false))}
+              </button>
+            `
+              )
+              .join('')}
+          </div>`
+              : ''
+          }
+        </div>
+
+        <div class="detail-title-row">
+          <h2 class="detail-title" id="modal-title">${escapeHtml(animal.name)}<span class="zoo-deg">°</span></h2>
+          <span class="detail-status-pill ${animal.isNextDrop ? 'is-planning' : 'is-built'}">${escapeHtml(animal.isNextDrop ? `Next Drop · ${animal.drop}` : 'Small-Batch Edition')}</span>
+        </div>
+        <p class="detail-subtitle">${escapeHtml(animal.scientific)} · ${escapeHtml(animal.habitat)}</p>
+
+        <div class="detail-sections">
+          <div class="detail-block">
+            <div class="detail-block-label">01 · Species Story</div>
+            <p>${escapeHtml(animal.description)}</p>
+          </div>
+
+          <div class="detail-block">
+            <div class="detail-block-label">02 · Wildlife Profile · Size, Lifespan &amp; Habits</div>
+            <div class="zoo-specs-row zoo-specs-row--lg">
+              ${(animal.wildStats || [])
+                .map(
+                  (st) => `<div><strong>${escapeHtml(st.value)}</strong><span>${escapeHtml(st.label)}</span></div>`
+                )
+                .join('')}
+            </div>
+            <p style="margin-top:0.85rem;">${escapeHtml(animal.wildNote || '')}</p>
+          </div>
+
+          ${
+            facts.length
+              ? `
+            <div class="detail-block">
+              <div class="zoo-facts-head">
+                <div class="detail-block-label" style="margin:0;">03 · Did You Know? (${factIdx + 1} / ${facts.length})</div>
+                <div class="zoo-facts-nav">
+                  <button type="button" class="rect-btn" id="zoo-fact-prev" aria-label="Previous fact">‹</button>
+                  <button type="button" class="rect-btn" id="zoo-fact-next" aria-label="Next fact">›</button>
+                </div>
+              </div>
+              <p class="zoo-fact-quote">“${escapeHtml(facts[factIdx])}”</p>
+            </div>
+          `
+              : ''
+          }
+
+          <div class="detail-block">
+            <div class="detail-block-label">04 · ${animal.isNextDrop ? 'Reserve / Drop Notification' : 'Order Edition'}</div>
+            <p style="margin-bottom:1rem;">
+              ${
+                animal.isNextDrop
+                  ? `Want to be notified as soon as <strong>Zooloriko — ${escapeHtml(animal.name)}° (${escapeHtml(animal.drop)})</strong> launches?`
+                  : `Interested in the small-batch <strong>Zooloriko — ${escapeHtml(animal.name)}°</strong> flat-pack kit?`
+              }
+            </p>
+            <button type="button" class="btn btn-pink" id="zoo-inquire-btn">
+              ${animal.isNextDrop ? `Notify me for ${escapeHtml(animal.name)}° →` : `Inquire / Order ${escapeHtml(animal.name)}° →`}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const backBtn = document.getElementById('zoo-back-to-project');
+      if (backBtn && returnProjectId) {
+        backBtn.addEventListener('click', () => openProjectModal(returnProjectId));
+      }
+
+      const uvBtn = document.getElementById('zoo-uv-toggle');
+      if (uvBtn) {
+        uvBtn.addEventListener('click', () => {
+          uvOn = !uvOn;
+          renderInspector();
+        });
+      }
+
+      modalBody.querySelectorAll('[data-inspector-angle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeAngle = btn.dataset.inspectorAngle;
+          state.zooAngles[animal.id] = activeAngle;
+          renderInspector();
+        });
+      });
+
+      const prevFact = document.getElementById('zoo-fact-prev');
+      const nextFact = document.getElementById('zoo-fact-next');
+      if (prevFact && facts.length) {
+        prevFact.addEventListener('click', () => {
+          factIdx = (factIdx - 1 + facts.length) % facts.length;
+          renderInspector();
+        });
+      }
+      if (nextFact && facts.length) {
+        nextFact.addEventListener('click', () => {
+          factIdx = (factIdx + 1) % facts.length;
+          renderInspector();
+        });
+      }
+
+      const inquireBtn = document.getElementById('zoo-inquire-btn');
+      if (inquireBtn) {
+        inquireBtn.addEventListener('click', () => {
+          state.pendingTopic = 'Shop Edition Inquiry';
+          state.pendingSubject = animal.isNextDrop
+            ? `Zooloriko Next Drop Waitlist: ${animal.name} (${animal.drop})`
+            : `Order: Zooloriko — ${animal.name}`;
+          state.pendingMessage = animal.isNextDrop
+            ? `Hi Melicia,\n\nPlease notify me when Zooloriko — ${animal.name}° (${animal.drop}) is released! I'm interested in reserving this Zooloriko kit.\n\nName & Address: [Your name and address]\nCity / Country: [Your location]\n\nThank you!`
+            : `Hi Melicia,\n\nI would like to inquire about ordering "Zooloriko — ${animal.name}°". Could you let me know availability, price, and shipping?\n\nName & Address: [Your name and address]\nCity / Country: [Your location]\n\nThank you!`;
+          closeModal();
+          window.location.hash = '#services/contact';
+        });
+      }
+
+      applyBrandFont(modalBreadcrumb);
+      applyBrandFont(modalBody);
+    };
+
+    renderInspector();
+    showModal();
+  }
+
+  function bindZoolorikoSeriesEvents(root, returnProjectId) {
+    if (!root) return;
+
+    const refreshShopNextDrops = () => {
+      const currentSection = document.getElementById('shop-next-drops');
+      if (currentSection && currentSection.parentNode) {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = renderZoolorikoNextDropsSection().trim();
+        const nextSection = wrapper.firstElementChild;
+        if (nextSection) {
+          currentSection.parentNode.replaceChild(nextSection, currentSection);
+          applyBrandFont(nextSection);
+          bindZoolorikoSeriesEvents(nextSection, null);
+          return;
+        }
+      }
+      render();
+    };
+
+    root.querySelectorAll('[data-zoo-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.zooFilter = btn.dataset.zooFilter;
+        refreshShopNextDrops();
+      });
+    });
+
+    root.querySelectorAll('[data-zoo-teaser]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.zooTeaser = btn.dataset.zooTeaser === 'true';
+        refreshShopNextDrops();
+      });
+    });
+
+    root.querySelectorAll('[data-zoo-angle-animal]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const aId = btn.dataset.zooAngleAnimal;
+        const ang = btn.dataset.zooAngle;
+        state.zooAngles[aId] = ang;
+
+        const animal = getZoolorikoSeries(false).find((a) => a.id === aId);
+        const card = btn.closest('.zoo-animal-card');
+        if (animal && card) {
+          const stage = card.querySelector('.zoo-stage');
+          const img = card.querySelector('.zoo-stage-img');
+          const isPhoto = isZooPhotoView(animal, ang);
+          const imgSrc = (animal.views && animal.views[ang]) || '';
+          if (stage) stage.classList.toggle('is-photo', isPhoto);
+          if (img && imgSrc) {
+            img.src = imgSrc;
+            img.alt = `${animal.name} — ${getZooAngleLabel(ang, false)}`;
+            img.classList.toggle('is-cover', isPhoto);
+            img.classList.toggle('is-cutout', !isPhoto);
+          }
+          card.querySelectorAll('[data-zoo-angle-animal]').forEach((b) => {
+            b.classList.toggle('is-active', b.dataset.zooAngle === ang);
+          });
+          return;
+        }
+
+        if (returnProjectId) {
+          openProjectModal(returnProjectId);
+        } else {
+          refreshShopNextDrops();
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-open-zoo-animal]').forEach((card) => {
+      const open = () => openZoolorikoAnimalModal(card.dataset.openZooAnimal, returnProjectId);
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      VIEW: SHOP
      ------------------------------------------------------------------------ */
   function renderShop() {
@@ -977,6 +1419,8 @@
           </div>
         </div>
       </section>
+
+      ${renderZoolorikoNextDropsSection()}
     `;
   }
 
@@ -1055,18 +1499,27 @@
             }
 
             <div id="studio-publications" style="margin-top:2.75rem;">
-              <div class="studio-section-head">
-                <div>
-                  <span class="eyebrow">Academic &amp; Applied Research</span>
-                  <h3 class="studio-sub-title">Papers &amp; Publications</h3>
+              <details class="studio-pub-accordion" id="studio-pub-accordion">
+                <summary class="studio-pub-summary">
+                  <div class="studio-pub-summary-left">
+                    <span class="eyebrow">Academic &amp; Applied Research · ${DATA.researchAndTeaching.publications.length} works</span>
+                    <h3 class="studio-sub-title">Papers &amp; Publications</h3>
+                  </div>
+                  <span class="studio-pub-toggle">
+                    <span class="toggle-label-closed">View list</span>
+                    <span class="toggle-label-open">Hide</span>
+                    <span class="toggle-caret" aria-hidden="true">▾</span>
+                  </span>
+                </summary>
+                <div class="studio-publications-box">
+                  ${renderPublicationsList(DATA.researchAndTeaching.publications, st.links.researchGateUrl, { compact: true })}
+                  <div class="studio-pub-footer">
+                    <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+                      ResearchGate Profile ↗
+                    </a>
+                  </div>
                 </div>
-                <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
-                  ResearchGate Profile ↗
-                </a>
-              </div>
-              <div class="studio-publications-box">
-                ${renderPublicationsList(DATA.researchAndTeaching.publications, st.links.researchGateUrl)}
-              </div>
+              </details>
             </div>
 
             <div id="studio-collaborators" style="margin-top:2.75rem;">
@@ -1347,6 +1800,29 @@
       }
     }
 
+    const zooSeriesMarkup =
+      project.id === 'zooloriko'
+        ? (() => {
+            const allAnimals = getZoolorikoSeries(false);
+            if (!allAnimals.length) return '';
+            return `
+              <div class="detail-block zoo-modal-series-block">
+                <div class="zoo-modal-series-head">
+                  <div>
+                    <div class="detail-block-label">Zooloriko° · Complete Animal Series (${allAnimals.length} Species)</div>
+                    <p style="margin:0.25rem 0 0; font-size:0.9rem; color:var(--ink-muted);">
+                      Built collector editions (Jaguar &amp; Tucán) plus all 5 upcoming Amazonas Next Drops. Click any animal to explore its wildlife profile, habits &amp; fun facts.
+                    </p>
+                  </div>
+                </div>
+                <div class="zoo-series-grid zoo-series-grid--modal">
+                  ${allAnimals.map((a) => renderZoolorikoAnimalCard(a, { teaserMode: false })).join('')}
+                </div>
+              </div>
+            `;
+          })()
+        : '';
+
     modalBody.innerHTML = `
       ${mediaMarkup}
       <div class="detail-title-row">
@@ -1361,6 +1837,7 @@
 
       <div class="detail-sections">
         ${beforeAfterMarkup}
+        ${zooSeriesMarkup}
         <div class="detail-block">
           <div class="detail-block-label">01 · Story</div>
           <p>${escapeHtml(project.story)}</p>
@@ -1509,10 +1986,22 @@
       });
     }
 
+    if (project.id === 'zooloriko') {
+      bindZoolorikoSeriesEvents(modalBody, 'zooloriko');
+    }
+
     showModal();
   }
 
   function openShopModal(itemId) {
+    if (itemId === 'shop-zooloriko-jaguar') {
+      openZoolorikoAnimalModal('jaguar', null);
+      return;
+    }
+    if (itemId === 'shop-zooloriko-tucan') {
+      openZoolorikoAnimalModal('tucan', null);
+      return;
+    }
     const item = DATA.shop.items.find((i) => i.id === itemId);
     if (!item) return;
 
@@ -1546,11 +2035,11 @@
         state.pendingTopic = 'Shop Edition Inquiry';
         state.pendingSubject = `Buy: ${item.title}`;
         if (item.id === 'shop-chessboard') {
-          state.pendingMessage = `Hi Melicia,\n\nI would like to buy "${item.title}" (physical board / digital cutting files).\nCould you please let me know the price and shipping cost to [City, Country]?\n\nThank you!`;
+          state.pendingMessage = `Hi Melicia,\n\nI would like to buy "${item.title}" (physical board / digital cutting files). Could you please let me know the price and shipping cost?\n\nName & Address: [Your name and address]\nCity / Country: [Your location]\n\nThank you!`;
         } else if (item.id === 'shop-palanca') {
-          state.pendingMessage = `Hi Melicia,\n\nI would like to buy / join the waitlist for "${item.title}".\nCould you please let me know the price and shipping details to [City, Country]?\n\nThank you!`;
+          state.pendingMessage = `Hi Melicia,\n\nI would like to buy / join the waitlist for "${item.title}". Could you please let me know the price and shipping details?\n\nName & Address: [Your name and address]\nCity / Country: [Your location]\n\nThank you!`;
         } else {
-          state.pendingMessage = `Hi Melicia,\n\nI would like to buy "${item.title}".\nCould you please let me know the price and shipping cost to [City, Country]?\n\nThank you!`;
+          state.pendingMessage = `Hi Melicia,\n\nI would like to buy "${item.title}". Could you please let me know the price and shipping cost?\n\nName & Address: [Your name and address]\nCity / Country: [Your location]\n\nThank you!`;
         }
         closeModal();
         window.location.hash = '#services/contact';
@@ -1617,6 +2106,10 @@
     render();
 
     if ((route === 'studio' || route === 'services') && sub) {
+      if (route === 'studio' && sub === 'publications') {
+        const acc = document.getElementById('studio-pub-accordion');
+        if (acc) acc.open = true;
+      }
       const target = document.getElementById(`${route}-${sub}`);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
@@ -1921,6 +2414,10 @@
           if (window.location.hash !== href) {
             history.replaceState(null, '', href);
           }
+          if (targetId === 'studio-publications') {
+            const acc = document.getElementById('studio-pub-accordion');
+            if (acc) acc.open = true;
+          }
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
@@ -1932,6 +2429,9 @@
         openShopModal(btn.dataset.openShop);
       });
     });
+
+    // Zooloriko Next Drops & Species Series controls
+    bindZoolorikoSeriesEvents(mainEl, null);
 
     // Services package inquire buttons -> stay on Services, pre-select topic & scroll right to form
     mainEl.querySelectorAll('[data-inquire-topic]').forEach((btn) => {
