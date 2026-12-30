@@ -2756,7 +2756,7 @@
           {
             text: 'MAKE',
             start: 0,
-            pulverizeAt: 480,
+            pulverizeAt: 520,
             color: '#C9E600',
             pulverized: false,
             particles: [],
@@ -2766,8 +2766,8 @@
           },
           {
             text: 'PLAY',
-            start: 620,
-            pulverizeAt: 1100,
+            start: 920,
+            pulverizeAt: 1460,
             color: '#FF4A1C',
             pulverized: false,
             particles: [],
@@ -2777,8 +2777,8 @@
           },
           {
             text: 'TRANSFORM',
-            start: 1240,
-            pulverizeAt: 1780,
+            start: 1860,
+            pulverizeAt: 2480,
             color: '#FAF8F2',
             pulverized: false,
             particles: [],
@@ -2798,7 +2798,7 @@
           stage.fontSize = Math.min((probe * (W * 0.86)) / measured, H * 0.36, 260);
         });
 
-        const erosionDur = 280;
+        const erosionDur = 540;
 
         const sampleWordParticles = (stage) => {
           const off = document.createElement('canvas');
@@ -2814,7 +2814,7 @@
           octx.fillText(stage.text, W / 2, H / 2);
 
           const imgData = octx.getImageData(0, 0, W, H).data;
-          let step = Math.max(2, Math.round(Math.min(W, H) / 210));
+          let step = Math.max(2, Math.round(Math.min(W, H) / 260));
 
           const collect = (stride) => {
             const pts = [];
@@ -2829,7 +2829,7 @@
           };
 
           let raw = collect(step);
-          const maxParticles = 2400;
+          const maxParticles = 4200;
           if (raw.length / 2 > maxParticles) {
             const ratio = Math.sqrt(raw.length / 2 / maxParticles);
             step = Math.max(step + 1, Math.ceil(step * ratio));
@@ -2859,19 +2859,20 @@
             particles.push({
               x: px,
               y: py,
-              vx: 0.8 + Math.random() * 2.6,
-              vy: -0.35 - Math.random() * 1.7 + (Math.random() - 0.5) * 0.9,
-              delay: Math.max(0, nx * erosionDur + (Math.random() - 0.35) * 45),
+              vx: 2.2 + Math.random() * 6.2,
+              vy: -0.9 - Math.random() * 3.4 + (Math.random() - 0.5) * 2.2,
+              gust: 0.03 + Math.random() * 0.06,
+              delay: Math.max(0, nx * erosionDur + (Math.random() - 0.45) * 145),
               phase: Math.random() * Math.PI * 2,
-              size: 1.1 + Math.random() * 1.8,
-              alpha: 0.55 + Math.random() * 0.43,
-              decay: 0.013 + Math.random() * 0.015,
+              size: 1.2 + Math.random() * 2.0,
+              alpha: 0.72 + Math.random() * 0.28,
+              decay: 0.0075 + Math.random() * 0.011,
             });
           }
           return particles;
         };
 
-        const totalDuration = reducedMotion ? 2200 : 3150;
+        const totalDuration = reducedMotion ? 2200 : 4500;
         const startTs = performance.now();
 
         const tick = (now) => {
@@ -2889,11 +2890,11 @@
               veilAlpha = Math.max(0, 1 - (elapsed - 1780) / 420) * 0.86;
             }
           } else if (elapsed < 180) {
-            veilAlpha = (elapsed / 180) * 0.86;
-          } else if (elapsed < 2150) {
-            veilAlpha = 0.86;
+            veilAlpha = (elapsed / 180) * 0.88;
+          } else if (elapsed < 3250) {
+            veilAlpha = 0.88;
           } else {
-            veilAlpha = Math.max(0, 1 - (elapsed - 2150) / 850) * 0.86;
+            veilAlpha = Math.max(0, 1 - (elapsed - 3250) / 1100) * 0.88;
           }
 
           if (veilAlpha > 0.002) {
@@ -2952,14 +2953,24 @@
                 }
                 const local = elapsed - stage.pulverizeAt;
 
-                // Keep the un-eroded right portion crisp while the left edge dissolves into dust
+                // Keep the un-eroded right portion crisp behind a ragged, crumbling wave edge
                 if (local < erosionDur) {
                   anyParticleAlive = true;
                   const frontX =
                     stage.minX + Math.min(1, local / erosionDur) * (stage.maxX - stage.minX);
+                  const bandTop = Math.max(0, H / 2 - stage.fontSize * 0.75);
+                  const bandBottom = Math.min(H, H / 2 + stage.fontSize * 0.75);
                   ctx.save();
                   ctx.beginPath();
-                  ctx.rect(frontX, 0, Math.max(0, W - frontX), H);
+                  ctx.moveTo(W, bandTop);
+                  ctx.lineTo(frontX, bandTop);
+                  for (let y = bandTop; y <= bandBottom; y += 16) {
+                    const jag =
+                      Math.sin(y * 0.045 + local * 0.018) * 14 + Math.cos(y * 0.11) * 8;
+                    ctx.lineTo(frontX + jag, y);
+                  }
+                  ctx.lineTo(W, bandBottom);
+                  ctx.closePath();
                   ctx.clip();
                   ctx.font = makeFont(stage.fontSize);
                   ctx.textAlign = 'center';
@@ -2969,7 +2980,7 @@
                   ctx.restore();
                 }
 
-                // Fine monochrome pigment dust drifting rightward with subtle air turbulence
+                // Accentuated monochrome pigment dust plume streaming rightward
                 ctx.fillStyle = stage.color;
                 const t = local * 0.008;
                 for (let i = 0; i < stage.particles.length; i += 1) {
@@ -2981,14 +2992,14 @@
                   }
                   anyParticleAlive = true;
 
-                  pt.x += pt.vx + Math.cos(t + pt.phase) * 0.18;
-                  pt.y += pt.vy + Math.sin(t * 1.2 + pt.phase) * 0.24;
-                  pt.vx *= 0.985;
-                  pt.vy *= 0.982;
+                  pt.vx = pt.vx * 0.992 + pt.gust;
+                  pt.vy = pt.vy * 0.986 - 0.025;
+                  pt.x += pt.vx + Math.cos(t * 1.6 + pt.phase) * 0.65;
+                  pt.y += pt.vy + Math.sin(t * 2.1 + pt.phase) * 0.95;
                   pt.alpha -= pt.decay;
 
                   if (pt.alpha <= 0.01) continue;
-                  const grain = Math.max(0.7, pt.size * (0.45 + 0.55 * pt.alpha));
+                  const grain = Math.max(0.75, pt.size * (0.4 + 0.6 * pt.alpha));
                   ctx.globalAlpha = pt.alpha;
                   ctx.fillRect(pt.x, pt.y, grain, grain);
                 }
@@ -2997,7 +3008,7 @@
             });
           }
 
-          if (elapsed < totalDuration && (elapsed < 2150 || anyParticleAlive || veilAlpha > 0.01)) {
+          if (elapsed < totalDuration && (elapsed < 3250 || anyParticleAlive || veilAlpha > 0.01)) {
             pulverizeRaf = requestAnimationFrame(tick);
           } else {
             stopManifestoPulverize();
@@ -3056,7 +3067,7 @@
                 r.classList.add('is-lit');
               }
             });
-          }, 80 + step * 520);
+          }, 80 + step * 920);
           chainTimers.push(id);
         });
 
@@ -3067,7 +3078,7 @@
             if (centerNode) centerNode.removeAttribute('data-beat');
             holisticRoot.classList.add('is-chain-bloom');
             setActiveField('center');
-          }, 1680)
+          }, 3150)
         );
 
         // Gently retract back to serene geometry
@@ -3082,7 +3093,7 @@
               centerNode.classList.remove('is-chain-pulse');
             }
             if (!isHovering) setActiveField('all');
-          }, 3150)
+          }, 4700)
         );
       };
 
