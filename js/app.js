@@ -20,6 +20,20 @@
   const modalBody = document.getElementById('modal-body');
   const modalClose = document.getElementById('modal-close');
 
+  const lightboxEl = document.getElementById('image-lightbox');
+  const lightboxStage = document.getElementById('lightbox-stage');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxClose = document.getElementById('lightbox-close');
+  const lightboxPrev = document.getElementById('lightbox-prev');
+  const lightboxNext = document.getElementById('lightbox-next');
+  const lightboxCounter = document.getElementById('lightbox-counter');
+
+  let lightboxItems = [];
+  let lightboxIndex = 0;
+  let activeModalGallery = null;
+  let activeModalGalleryIdx = 0;
+
   const state = {
     view: 'home',
     workTab: 'projects', // 'projects' | 'research'
@@ -90,7 +104,7 @@
     let current;
     while ((current = walker.nextNode())) {
       const parent = current.parentElement;
-      if (!parent || parent.closest('.brand-word, script, style, textarea, input, option')) continue;
+      if (!parent || parent.closest('.brand-word, svg, script, style, textarea, input, option')) continue;
       if (/\bMelipop\b/.test(current.nodeValue)) {
         nodes.push(current);
       }
@@ -395,33 +409,38 @@
     `;
   }
 
-  function renderPracticePortals() {
+  function renderPracticePortals(options = {}) {
+    const exclude = options.exclude || '';
+    const title = options.title || 'Keep Exploring';
+    const portals = [
+      { id: 'work', href: '#work', cls: 'is-yellow', eyebrow: 'Portfolio & Research', label: 'Work', key: 'PORTAL_WORK' },
+      { id: 'services', href: '#services', cls: 'is-purple', eyebrow: 'Services & Consultation', label: 'Services', key: 'PORTAL_SERVICES' },
+      { id: 'shop', href: '#shop', cls: 'is-pink', eyebrow: 'Curated Editions', label: 'Shop', key: 'PORTAL_SHOP' },
+      { id: 'studio', href: '#studio', cls: 'is-blue', eyebrow: 'Profile & Collaborators', label: 'Studio', key: 'PORTAL_STUDIO' },
+    ].filter((p) => p.id !== exclude);
+
+    const gridClass = portals.length === 3 ? 'portal-grid is-three' : 'portal-grid';
+
     return `
-      <!-- Direct Access Portals to Work, Services, Shop & Studio -->
+      <!-- Direct Access Portals -->
       <section class="section section-bordered">
         <div class="container">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Navigate the Practice</h2>
+              <h2 class="section-title">${escapeHtml(title)}</h2>
             </div>
           </div>
-          <div class="portal-grid">
-            <a href="#work" class="portal-card is-yellow">
-              <span class="eyebrow">01 · Portfolio &amp; Research</span>
-              <h3>${renderSketchTitle('Work', 'PORTAL_WORK')}</h3>
-            </a>
-            <a href="#services" class="portal-card is-purple">
-              <span class="eyebrow">02 · Packages &amp; Rates</span>
-              <h3>${renderSketchTitle('Services', 'PORTAL_SERVICES')}</h3>
-            </a>
-            <a href="#shop" class="portal-card is-pink">
-              <span class="eyebrow">03 · Curated Editions</span>
-              <h3>${renderSketchTitle('Shop', 'PORTAL_SHOP')}</h3>
-            </a>
-            <a href="#studio" class="portal-card is-blue">
-              <span class="eyebrow">04 · Practice &amp; People</span>
-              <h3>${renderSketchTitle('Studio', 'PORTAL_STUDIO')}</h3>
-            </a>
+          <div class="${gridClass}">
+            ${portals
+              .map(
+                (p) => `
+              <a href="${p.href}" class="portal-card ${p.cls}">
+                <span class="eyebrow">${escapeHtml(p.eyebrow)}</span>
+                <h3>${renderSketchTitle(p.label, p.key)}</h3>
+              </a>
+            `
+              )
+              .join('')}
           </div>
         </div>
       </section>
@@ -446,7 +465,7 @@
         </div>
       </section>
 
-      ${renderPracticePortals()}
+      ${renderPracticePortals({ title: 'Explore Melipop' })}
     `;
   }
 
@@ -489,7 +508,7 @@
           </div>
         </section>
 
-        ${renderPracticePortals()}
+        ${renderPracticePortals({ exclude: 'work', title: 'Keep Exploring' })}
       `;
     }
 
@@ -508,7 +527,7 @@
         </div>
       </section>
 
-      ${renderPracticePortals()}
+      ${renderPracticePortals({ exclude: 'work', title: 'Keep Exploring' })}
     `;
   }
 
@@ -914,7 +933,7 @@
               <span class="eyebrow">03 · Direct Inquiry</span>
               <h3>Tell us about your space or project</h3>
               <p>${escapeHtml(sv.availability)} · Replies within 48 h.</p>
-              <a href="mailto:${escapeHtml(links.email)}" class="btn btn-blue" style="margin-top:1rem;">${escapeHtml(links.email)}</a>
+              <a href="mailto:${escapeHtml(links.email)}" class="btn btn-pink" style="margin-top:1rem;">Email the Studio</a>
             </div>
             <form class="contact-form" id="contact-form">
               <div class="form-row">
@@ -950,6 +969,8 @@
           </div>
         </div>
       </section>
+
+      ${renderPracticePortals({ exclude: 'services', title: 'Keep Exploring' })}
     `;
   }
 
@@ -1271,8 +1292,11 @@
 
       applyBrandFont(modalBreadcrumb);
       applyBrandFont(modalBody);
+      bindModalLightbox();
     };
 
+    activeModalGallery = null;
+    activeModalGalleryIdx = 0;
     renderInspector();
     showModal();
   }
@@ -1427,6 +1451,8 @@
       </section>
 
       ${renderZoolorikoNextDropsSection()}
+
+      ${renderPracticePortals({ exclude: 'shop', title: 'Keep Exploring' })}
     `;
   }
 
@@ -1450,7 +1476,8 @@
         </span>
       `;
       if (c.href) {
-        return `<a href="${escapeHtml(c.href)}" class="collab-marquee-item"${cloneAttrs}>${inner}</a>`;
+        const extAttrs = /^https?:/i.test(c.href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `<a href="${escapeHtml(c.href)}" class="collab-marquee-item"${extAttrs}${cloneAttrs}>${inner}</a>`;
       }
       return `<button type="button" class="collab-marquee-item" ${c.projectId ? `data-open-project="${escapeHtml(c.projectId)}"` : ''}${cloneAttrs}>${inner}</button>`;
     };
@@ -1462,17 +1489,225 @@
         <div class="container">
           <span class="eyebrow">Studio · Profile, Trajectory &amp; Collaborators</span>
           <h1 class="section-title studio-banner-title">${renderSketchTitle('Make. Play. Transform.', 'STUDIO')}</h1>
-          <p class="section-lead">Founded by Melicia Planchart — architect, computational designer, and educator.</p>
         </div>
       </section>
 
       <section class="section">
-        <div class="container studio-layout">
-          <div class="studio-main-col">
-            <span class="eyebrow">Profile</span>
-            <p class="profile-statement" style="margin-top:0.6rem;">${escapeHtml(st.profile)}</p>
+        <div class="container studio-stack">
+          <div class="studio-hero-constellation">
+            ${
+              st.cv && st.cv.capabilities && st.cv.capabilities.length
+                ? (() => {
+                    // Radial sunburst keywords: words themselves act as clean rays radiating out from each circle (zero cables)
+                    const rayConfigs = [
+                      {
+                        f: 0,
+                        accent: 'yellow',
+                        cx: 380,
+                        cy: 186,
+                        r: 122,
+                        // 9 rays fanning cleanly across upper sky (-156° to -24°); shortest word at zenith
+                        startDeg: -156,
+                        endDeg: -24,
+                        words: [
+                          'Design Thinking',
+                          'Architecture',
+                          'Interiors',
+                          'Color Schemes',
+                          'Textures',
+                          'Lighting',
+                          'Space Curation',
+                          'Furniture',
+                          'Products',
+                        ],
+                      },
+                      {
+                        f: 1,
+                        accent: 'pink',
+                        cx: 290,
+                        cy: 342,
+                        r: 122,
+                        // 11 rays fanning cleanly along lower-left arc (98° to 218°)
+                        startDeg: 98,
+                        endDeg: 218,
+                        words: [
+                          'UX',
+                          '3D',
+                          'CNC',
+                          'Laser',
+                          '3D Print',
+                          'Hands-On',
+                          'Grasshopper',
+                          'Form-Finding',
+                          'Rationalization',
+                          'Digital Fabrication',
+                          'Parametric Modeling',
+                        ],
+                      },
+                      {
+                        f: 2,
+                        accent: 'blue',
+                        cx: 470,
+                        cy: 342,
+                        r: 122,
+                        // 8 rays fanning cleanly along lower-right arc (-28° to 80°)
+                        startDeg: -28,
+                        endDeg: 80,
+                        words: [
+                          'Computational Lead',
+                          'Product Development',
+                          'Product Ownership',
+                          'Project Coordination',
+                          'Research',
+                          'Teaching',
+                          'Mentoring',
+                          'Workshops',
+                        ],
+                      },
+                    ];
 
-            <div class="studio-block">
+                    const raysMarkup = rayConfigs
+                      .map((cfg) => {
+                        const count = cfg.words.length;
+                        // Subtle artisanal off-center radial stagger (distance + gentle angle offset)
+                        const distJitter = [0, 9, 3, 13, 5, 11, 2, 12, 6, 10, 4];
+                        const angleJitter = [-2.2, 1.8, -1.4, 2.4, -0.8, 1.9, -2.1, 1.2, -1.5, 2.0, -1.0];
+                        return cfg.words
+                          .map((word, idx) => {
+                            const baseDeg =
+                              count === 1
+                                ? (cfg.startDeg + cfg.endDeg) / 2
+                                : cfg.startDeg + (idx * (cfg.endDeg - cfg.startDeg)) / (count - 1);
+                            const deg = baseDeg + angleJitter[idx % angleJitter.length];
+                            const rad = (deg * Math.PI) / 180;
+                            const dist = cfg.r + 12 + distJitter[idx % distJitter.length];
+                            const px = (cfg.cx + Math.cos(rad) * dist).toFixed(1);
+                            const py = (cfg.cy + Math.sin(rad) * dist).toFixed(1);
+                            // Normalize angle to -180..180 so every word stays upright & readable
+                            let norm = ((deg + 180) % 360 + 360) % 360 - 180;
+                            const isLeft = norm <= -90 || norm > 90;
+                            const rot = (isLeft ? norm + 180 : norm).toFixed(1);
+                            const anchor = isLeft ? 'end' : 'start';
+                            return `
+                              <g class="radial-ray is-${cfg.accent} ${isLeft ? 'is-left' : 'is-right'}" data-ray-field="${cfg.f}" style="--ray-i:${idx};" transform="translate(${px}, ${py}) rotate(${rot})">
+                                <text class="radial-ray-text" text-anchor="${anchor}" dominant-baseline="central">${escapeHtml(word)}</text>
+                              </g>
+                            `;
+                          })
+                          .join('');
+                      })
+                      .join('');
+
+                    return `
+                  <div class="holistic-practice" id="holistic-practice" data-active="all">
+                    <div class="holistic-canvas" id="holistic-canvas">
+                      <svg class="holistic-svg is-radial-rays" viewBox="-40 -30 840 640" role="img" aria-label="Holistic Melipop practice with radial keywords around Design and Curate, Code and Make, and Lead and Teach">
+                        <defs>
+                          <path id="holistic-orbit-a" d="M 380 290 C 277 130, 483 130, 380 290 C 200 297, 249 450, 380 290 C 511 450, 560 297, 380 290 Z" />
+                        </defs>
+
+                        <g class="holistic-rings" aria-hidden="true">
+                          <circle class="holistic-ring-outer" cx="380" cy="290" r="236" />
+                          <circle class="holistic-ring-mid" cx="380" cy="290" r="166" />
+                          <use href="#holistic-orbit-a" class="holistic-trefoil" />
+                        </g>
+
+                        <!-- Radial keyword rays (words themselves radiate outward — zero wires) -->
+                        <g class="radial-rays-layer" aria-hidden="true">
+                          ${raysMarkup}
+                        </g>
+
+                        <!-- Three intersecting holistic fields -->
+                        <g class="holistic-field is-yellow" data-holistic="0" tabindex="0" role="button" aria-label="Design and Curate">
+                          <circle cx="380" cy="186" r="122" />
+                          <text class="holistic-field-label" x="380" y="138" text-anchor="middle">Design &amp; Curate</text>
+                        </g>
+
+                        <g class="holistic-field is-pink" data-holistic="1" tabindex="0" role="button" aria-label="Code and Make">
+                          <circle cx="290" cy="342" r="122" />
+                          <text class="holistic-field-label" x="246" y="376" text-anchor="middle">Code &amp; Make</text>
+                        </g>
+
+                        <g class="holistic-field is-blue" data-holistic="2" tabindex="0" role="button" aria-label="Lead and Teach">
+                          <circle cx="470" cy="342" r="122" />
+                          <text class="holistic-field-label" x="514" y="376" text-anchor="middle">Lead &amp; Teach</text>
+                        </g>
+
+                        <!-- Subtle drifting energy particles weaving through the whole -->
+                        <g class="holistic-particles" aria-hidden="true">
+                          <circle r="4.2" fill="#C9E600">
+                            <animateMotion dur="14s" repeatCount="indefinite">
+                              <mpath href="#holistic-orbit-a" />
+                            </animateMotion>
+                          </circle>
+                          <circle r="3.8" fill="#FF4A1C">
+                            <animateMotion dur="14s" begin="-4.6s" repeatCount="indefinite">
+                              <mpath href="#holistic-orbit-a" />
+                            </animateMotion>
+                          </circle>
+                          <circle r="3.8" fill="#0033D6">
+                            <animateMotion dur="14s" begin="-9.3s" repeatCount="indefinite">
+                              <mpath href="#holistic-orbit-a" />
+                            </animateMotion>
+                          </circle>
+                        </g>
+
+                        <!-- Melipop nucleus at the living center -->
+                        <g class="holistic-center is-active" data-holistic="center" tabindex="0" role="button" aria-label="Melipop Holistic Practice — click for sunburst chain reaction">
+                          <circle class="holistic-center-ripple" cx="380" cy="290" r="50" />
+                          <circle class="holistic-center-ripple is-second" cx="380" cy="290" r="50" />
+                          <circle class="holistic-center-ripple is-third" cx="380" cy="290" r="50" />
+                          <circle class="holistic-center-aura" cx="380" cy="290" r="64" />
+                          <circle class="holistic-center-core" cx="380" cy="290" r="52" />
+                          <text id="holistic-center-text" x="380" y="290" text-anchor="middle" dominant-baseline="central" font-family="'Abril Fatface', Georgia, serif">Melipop</text>
+                        </g>
+                      </svg>
+                    </div>
+                  </div>
+                `;
+                  })()
+                : ''
+            }
+
+          </div>
+
+          <div class="studio-editorial-grid">
+            <div class="studio-editorial-col">
+              <div class="studio-profile-block">
+                <span class="eyebrow">Profile</span>
+                ${
+                  st.profileLead
+                    ? `<p class="profile-lead">${escapeHtml(st.profileLead)}</p>`
+                    : ''
+                }
+                <p class="profile-body">${escapeHtml(st.profile)}</p>
+              </div>
+
+              ${
+                st.cv
+                  ? `
+                <div id="studio-cv">
+                  <div class="cv-grid">
+                    <div class="cv-block">
+                      <h4>Additional Studies</h4>
+                      <ul class="clean-list">
+                        ${(st.cv.furtherStudies || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                      </ul>
+                    </div>
+                    <div class="cv-block">
+                      <h4>Base &amp; Languages</h4>
+                      <ul class="clean-list">
+                        ${(st.cv.languages || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+
+            <div class="studio-editorial-col">
               <span class="eyebrow">Selected Trajectory</span>
               <ol class="trajectory-timeline">
                 ${st.trajectory
@@ -1494,124 +1729,65 @@
                   .join('')}
               </ol>
             </div>
+          </div>
 
-            ${
-              st.cv
-                ? `
-              <div id="studio-cv" class="studio-block">
-                <span class="eyebrow">Short CV &amp; Capabilities</span>
-                <div class="cv-grid">
-                  <div class="cv-block">
-                    <h4>Further Studies</h4>
-                    <ul class="clean-list">
-                      ${(st.cv.furtherStudies || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-                    </ul>
-                  </div>
-                  <div class="cv-block">
-                    <h4>Languages &amp; Base</h4>
-                    <ul class="clean-list">
-                      ${(st.cv.languages || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-                    </ul>
-                  </div>
-                </div>
-                <div class="skills-grid">
-                  ${Object.entries(st.cv.skills)
-                    .map(
-                      ([group, items]) => `
-                    <div class="skills-block">
-                      <h4>${escapeHtml(group)}</h4>
-                      <div class="skill-tags">
-                        ${items.map((sk) => `<span class="skill-tag">${escapeHtml(sk)}</span>`).join('')}
-                      </div>
-                    </div>
-                  `
-                    )
-                    .join('')}
-                </div>
-              </div>
-            `
-                : ''
-            }
-
-            <div id="studio-publications" class="studio-block">
-              <details class="studio-pub-accordion" id="studio-pub-accordion">
-                <summary class="studio-pub-summary">
-                  <div class="studio-pub-summary-left">
-                    <span class="eyebrow">Academic &amp; Applied Research · ${DATA.researchAndTeaching.publications.length} works</span>
-                    <h3 class="studio-sub-title">Papers &amp; Publications</h3>
-                  </div>
-                  <span class="studio-pub-toggle">
-                    <span class="toggle-label-closed">View list</span>
-                    <span class="toggle-label-open">Hide</span>
-                    <span class="toggle-caret" aria-hidden="true">▾</span>
-                  </span>
-                </summary>
-                <div class="studio-publications-box">
-                  ${renderPublicationsList(DATA.researchAndTeaching.publications, st.links.researchGateUrl, { compact: true })}
-                  <div class="studio-pub-footer">
-                    <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
-                      ResearchGate Profile ↗
-                    </a>
-                  </div>
-                </div>
-              </details>
+          <div id="studio-collaborators">
+            <div class="collab-head">
+              <span class="eyebrow">Collaborators &amp; Partners</span>
+              <span class="collab-hint">Hover to pause · Click to open project</span>
             </div>
 
-            <div id="studio-collaborators" class="studio-block">
-              <div class="collab-head">
-                <span class="eyebrow">Collaborators &amp; Partners</span>
-                <span class="collab-hint">Hover to pause · Click to open project</span>
-              </div>
-
-              <div class="collab-marquee-group">
-                <span class="collab-group-label">Project Partners</span>
-                <div class="collab-marquee">
-                  <div class="collab-track">
-                    ${partners.map((c, idx) => renderCollabItem(c, idx, false)).join('')}
-                    ${partners.map((c, idx) => renderCollabItem(c, idx, true)).join('')}
-                  </div>
+            <div class="collab-marquee-group">
+              <span class="collab-group-label">Project Partners</span>
+              <div class="collab-marquee">
+                <div class="collab-track">
+                  ${partners.map((c, idx) => renderCollabItem(c, idx, false)).join('')}
+                  ${partners.map((c, idx) => renderCollabItem(c, idx, true)).join('')}
                 </div>
               </div>
+            </div>
 
-              <div class="collab-marquee-group">
-                <span class="collab-group-label">Studios &amp; Institutions</span>
-                <div class="collab-marquee">
-                  <div class="collab-track is-reverse">
-                    ${orgs.map((c, idx) => renderCollabItem(c, idx + 1, false)).join('')}
-                    ${orgs.map((c, idx) => renderCollabItem(c, idx + 1, true)).join('')}
-                  </div>
+            <div class="collab-marquee-group">
+              <span class="collab-group-label">Studios &amp; Institutions</span>
+              <div class="collab-marquee">
+                <div class="collab-track is-reverse">
+                  ${orgs.map((c, idx) => renderCollabItem(c, idx + 1, false)).join('')}
+                  ${orgs.map((c, idx) => renderCollabItem(c, idx + 1, true)).join('')}
                 </div>
               </div>
             </div>
           </div>
 
-          <aside>
-            ${
-              st.portrait
-                ? `
-              <div class="studio-card studio-portrait-card">
-                <div class="studio-portrait-frame">
-                  <img src="${escapeHtml(st.portrait)}" alt="${escapeHtml(st.portraitAlt || 'Melicia Planchart')}" loading="lazy" />
-                </div>
-                <div class="studio-portrait-meta">
-                  <strong>Melicia Planchart</strong>
-                  <span>Arch., M.Eng. Computational Designer + Lecturer</span>
-                  <div class="studio-portrait-contact">
-                    <span>${escapeHtml(st.links.location || 'Berlin, Germany')}</span>
+          <div class="studio-bottom-grid">
+            <div class="studio-bottom-profile">
+              ${
+                st.portrait
+                  ? `
+                <div class="studio-card studio-portrait-card">
+                  <div class="studio-portrait-frame">
+                    <img src="${escapeHtml(st.portrait)}" alt="${escapeHtml(st.portraitAlt || 'Melicia Planchart')}" loading="lazy" />
+                  </div>
+                  <div class="studio-portrait-meta">
+                    <strong>Melicia Planchart</strong>
+                    <span>Arch., M.Eng. Integrated Design + Lecturer</span>
+                    <div class="studio-portrait-contact">
+                      <span>${escapeHtml(st.links.location || 'Berlin, Germany')}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            `
-                : ''
-            }
-            <div class="studio-card">
-              <span class="eyebrow">Studio Links</span>
-              <h3 style="margin-top:0.4rem;">Connect &amp; Resources</h3>
-              <div class="studio-links-grid">
-                <a href="${escapeHtml(st.links.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">LinkedIn ↗</a>
-                <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">ResearchGate ↗</a>
-                <a href="#studio/cv" class="btn btn-yellow">Short CV ↓</a>
-                <a href="mailto:${escapeHtml(st.links.email)}" class="btn btn-pink">Email Studio</a>
+              `
+                  : ''
+              }
+              <div class="studio-card">
+                <span class="eyebrow">Studio Links</span>
+                <h3 style="margin-top:0.4rem;">Connect &amp; Resources</h3>
+                <div class="studio-links-grid">
+                  <a href="${escapeHtml(st.links.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">LinkedIn ↗</a>
+                  <a href="mailto:${escapeHtml(st.links.email)}" class="btn btn-pink">Email the Studio</a>
+                  <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary studio-link-full">
+                    ResearchGate · Papers &amp; Publications (${DATA.researchAndTeaching.publications.length}) ↗
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -1635,12 +1811,13 @@
                 <div class="field">
                   <label for="c-topic">Topic</label>
                   <select id="c-topic" name="topic">
-                    <option>Space Curation · Furniture &amp; Lighting</option>
-                  <option>Spatial / Interior Project</option>
-                    <option>Computational Design / BIPV / BIM</option>
-                    <option>Product / Game Collaboration</option>
+                    <option>Free 30-min Initial Consultation</option>
+                    <option>Space Curation</option>
+                    <option>Full Project &amp; Renovation</option>
+                    <option>Products, Games &amp; Objects</option>
+                    <option>Computational Design &amp; BIM</option>
+                    <option>Workshops &amp; Talks</option>
                     <option>Shop Edition Inquiry</option>
-                    <option>Teaching / Workshop / Research</option>
                     <option>General Inquiry</option>
                   </select>
                 </div>
@@ -1652,9 +1829,11 @@
                 <div class="form-feedback" id="contact-feedback" role="status"></div>
               </form>
             </div>
-          </aside>
+          </div>
         </div>
       </section>
+
+      ${renderPracticePortals({ exclude: 'studio', title: 'Keep Exploring' })}
     `;
   }
 
@@ -1679,6 +1858,11 @@
     );
     const hasGallery = gallery.length > 1;
     const firstSlide = gallery[0] || null;
+    activeModalGallery = gallery.map((s) => ({
+      src: s.src,
+      caption: s.label || project.title,
+    }));
+    activeModalGalleryIdx = 0;
     const tagClassFor = (tag) => {
       const t = String(tag || '').toLowerCase();
       if (t.includes('built') || t.includes('after')) return 'is-after';
@@ -1929,6 +2113,7 @@
 
       function setSlide(idx) {
         currentIdx = (idx + gallery.length) % gallery.length;
+        activeModalGalleryIdx = currentIdx;
         const slide = gallery[currentIdx];
         if (mainImg) {
           mainImg.src = slide.src;
@@ -2010,6 +2195,8 @@
     }
     const item = DATA.shop.items.find((i) => i.id === itemId);
     if (!item) return;
+    activeModalGallery = null;
+    activeModalGalleryIdx = 0;
 
     modalBreadcrumb.innerHTML = `
       <span class="brand-pill">${escapeHtml(item.brand)}</span>
@@ -2055,9 +2242,90 @@
     showModal();
   }
 
+  function renderLightboxSlide() {
+    if (!lightboxEl || !lightboxImg || !lightboxItems.length) return;
+    const entry = lightboxItems[lightboxIndex] || lightboxItems[0];
+    if (!entry) return;
+    lightboxImg.src = entry.src;
+    lightboxImg.alt = entry.caption || 'Enlarged view';
+    if (lightboxStage) lightboxStage.classList.remove('is-zoomed');
+    lightboxImg.classList.remove('is-zoomed');
+
+    if (lightboxCaption) {
+      if (entry.caption) {
+        lightboxCaption.textContent = entry.caption;
+        lightboxCaption.hidden = false;
+      } else {
+        lightboxCaption.textContent = '';
+        lightboxCaption.hidden = true;
+      }
+    }
+
+    const multi = lightboxItems.length > 1;
+    if (lightboxPrev) lightboxPrev.hidden = !multi;
+    if (lightboxNext) lightboxNext.hidden = !multi;
+    if (lightboxCounter) {
+      lightboxCounter.hidden = !multi;
+      lightboxCounter.textContent = multi ? `${lightboxIndex + 1} / ${lightboxItems.length}` : '';
+    }
+  }
+
+  function openLightbox(items, startIndex = 0) {
+    if (!lightboxEl || !items || !items.length) return;
+    lightboxItems = items;
+    lightboxIndex = Math.max(0, Math.min(items.length - 1, startIndex));
+    renderLightboxSlide();
+    lightboxEl.hidden = false;
+    lightboxEl.setAttribute('aria-hidden', 'false');
+    if (lightboxClose) lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl) return;
+    lightboxEl.hidden = true;
+    lightboxEl.setAttribute('aria-hidden', 'true');
+    if (lightboxStage) lightboxStage.classList.remove('is-zoomed');
+    if (lightboxImg) {
+      lightboxImg.classList.remove('is-zoomed');
+      lightboxImg.src = '';
+    }
+  }
+
+  function bindModalLightbox() {
+    if (!modalBody) return;
+    const mainGalleryImg = modalBody.querySelector('#detail-gallery-main');
+    if (mainGalleryImg && !mainGalleryImg.dataset.lightboxBound) {
+      mainGalleryImg.dataset.lightboxBound = '1';
+      mainGalleryImg.setAttribute('draggable', 'false');
+      mainGalleryImg.classList.add('is-zoomable');
+      mainGalleryImg.setAttribute('title', 'Click to enlarge');
+      mainGalleryImg.addEventListener('click', () => {
+        if (activeModalGallery && activeModalGallery.length) {
+          openLightbox(activeModalGallery, activeModalGalleryIdx);
+        } else {
+          openLightbox([{ src: mainGalleryImg.src, caption: mainGalleryImg.alt }], 0);
+        }
+      });
+    }
+
+    modalBody
+      .querySelectorAll('.detail-hero img:not(#detail-gallery-main), .ba-mini-card img, .ba-proposal-media img, .zoo-inspector-img')
+      .forEach((img) => {
+        if (img.dataset.lightboxBound) return;
+        img.dataset.lightboxBound = '1';
+        img.setAttribute('draggable', 'false');
+        img.classList.add('is-zoomable');
+        img.setAttribute('title', 'Click to enlarge');
+        img.addEventListener('click', () => {
+          openLightbox([{ src: img.src, caption: img.alt }], 0);
+        });
+      });
+  }
+
   function showModal() {
     applyBrandFont(modalBreadcrumb);
     applyBrandFont(modalBody);
+    bindModalLightbox();
     modalBackdrop.hidden = false;
     modalBackdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -2065,6 +2333,7 @@
   }
 
   function closeModal() {
+    closeLightbox();
     modalBackdrop.hidden = true;
     modalBackdrop.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -2436,6 +2705,396 @@
       });
     });
 
+    // Studio holistic Melipop radial sunburst rays (words themselves radiate out — zero wires)
+    const holisticRoot = document.getElementById('holistic-practice');
+    if (holisticRoot) {
+      const fields = holisticRoot.querySelectorAll('.holistic-field[data-holistic]');
+      const centerNode = holisticRoot.querySelector('.holistic-center[data-holistic]');
+      const rays = holisticRoot.querySelectorAll('.radial-ray[data-ray-field]');
+      let chainTimers = [];
+      let isHovering = false;
+      let pulverizeRaf = null;
+
+      const stopManifestoPulverize = () => {
+        if (pulverizeRaf) {
+          cancelAnimationFrame(pulverizeRaf);
+          pulverizeRaf = null;
+        }
+        const existing = document.getElementById('manifesto-pulverize-canvas');
+        if (existing && existing.parentNode) {
+          existing.parentNode.removeChild(existing);
+        }
+      };
+
+      const runManifestoPulverize = () => {
+        stopManifestoPulverize();
+
+        const W = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
+        const H = Math.max(320, window.innerHeight || document.documentElement.clientHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const canvas = document.createElement('canvas');
+        canvas.id = 'manifesto-pulverize-canvas';
+        canvas.className = 'manifesto-pulverize-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        document.body.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          stopManifestoPulverize();
+          return;
+        }
+        ctx.scale(dpr, dpr);
+
+        const stages = [
+          {
+            text: 'MAKE',
+            start: 0,
+            pulverizeAt: 520,
+            color: '#C9E600',
+            dust: ['#C9E600', '#FAF8F2'],
+            pulverized: false,
+            particles: [],
+            fontSize: 120,
+          },
+          {
+            text: 'PLAY',
+            start: 560,
+            pulverizeAt: 1080,
+            color: '#FF4A1C',
+            dust: ['#FF4A1C', '#C9E600'],
+            pulverized: false,
+            particles: [],
+            fontSize: 120,
+          },
+          {
+            text: 'TRANSFORM',
+            start: 1120,
+            pulverizeAt: 1680,
+            color: '#FAF8F2',
+            dust: ['#3B74FF', '#C9E600', '#FF4A1C', '#FAF8F2'],
+            pulverized: false,
+            particles: [],
+            fontSize: 120,
+          },
+        ];
+
+        const makeFont = (size) => `800 ${size}px "Montserrat", "Plus Jakarta Sans", sans-serif`;
+
+        // Responsive full-width fitting across ~86vw on mobile through desktop
+        stages.forEach((stage) => {
+          const probe = 200;
+          ctx.font = makeFont(probe);
+          const measured = ctx.measureText(stage.text).width || probe * 2;
+          stage.fontSize = Math.min((probe * (W * 0.86)) / measured, H * 0.36, 260);
+        });
+
+        const sampleWordParticles = (stage) => {
+          const off = document.createElement('canvas');
+          off.width = W;
+          off.height = H;
+          const octx = off.getContext('2d');
+          if (!octx) return [];
+
+          octx.font = makeFont(stage.fontSize);
+          octx.textAlign = 'center';
+          octx.textBaseline = 'middle';
+          octx.fillStyle = stage.color;
+          octx.fillText(stage.text, W / 2, H / 2);
+
+          const imgData = octx.getImageData(0, 0, W, H).data;
+          let step = Math.max(4, Math.round(Math.min(W, H) / 115));
+
+          const collect = (stride) => {
+            const pts = [];
+            for (let y = 0; y < H; y += stride) {
+              for (let x = 0; x < W; x += stride) {
+                if (imgData[(y * W + x) * 4 + 3] > 110) {
+                  pts.push(x, y);
+                }
+              }
+            }
+            return pts;
+          };
+
+          let raw = collect(step);
+          const maxParticles = 750;
+          if (raw.length / 2 > maxParticles) {
+            const ratio = Math.sqrt(raw.length / 2 / maxParticles);
+            step = Math.max(step + 1, Math.ceil(step * ratio));
+            raw = collect(step);
+          }
+
+          const cx = W / 2;
+          const cy = H / 2;
+          const particles = [];
+          for (let i = 0; i < raw.length; i += 2) {
+            const px = raw[i];
+            const py = raw[i + 1];
+            const dx = px - cx;
+            const dy = py - cy;
+            const dist = Math.hypot(dx, dy) || 1;
+            const speed = 1.6 + Math.random() * 5.2;
+            const wind = (Math.random() - 0.32) * 3.8;
+            const lift = -0.6 - Math.random() * 2.2;
+            particles.push({
+              x: px,
+              y: py,
+              vx: (dx / dist) * speed + wind,
+              vy: (dy / dist) * speed * 0.65 + lift,
+              size: Math.max(2, step * (0.48 + Math.random() * 0.52)),
+              color: stage.dust[Math.floor(Math.random() * stage.dust.length)],
+              alpha: 0.92 + Math.random() * 0.08,
+              decay: 0.011 + Math.random() * 0.015,
+              isRect: Math.random() > 0.38,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.16,
+            });
+          }
+          return particles;
+        };
+
+        const totalDuration = reducedMotion ? 2200 : 2850;
+        const startTs = performance.now();
+
+        const tick = (now) => {
+          const elapsed = now - startTs;
+          ctx.clearRect(0, 0, W, H);
+
+          // Deep Aubergine #3B0A4A atmospheric scrim (no pure black)
+          let veilAlpha = 0;
+          if (reducedMotion) {
+            if (elapsed < 160) {
+              veilAlpha = (elapsed / 160) * 0.86;
+            } else if (elapsed < 1780) {
+              veilAlpha = 0.86;
+            } else {
+              veilAlpha = Math.max(0, 1 - (elapsed - 1780) / 420) * 0.86;
+            }
+          } else if (elapsed < 180) {
+            veilAlpha = (elapsed / 180) * 0.86;
+          } else if (elapsed < 1950) {
+            veilAlpha = 0.86;
+          } else {
+            veilAlpha = Math.max(0, 1 - (elapsed - 1950) / 800) * 0.86;
+          }
+
+          if (veilAlpha > 0.002) {
+            ctx.fillStyle = `rgba(59, 10, 74, ${veilAlpha.toFixed(3)})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+
+          let anyParticleAlive = false;
+
+          if (reducedMotion) {
+            const slot = 700;
+            stages.forEach((stage, idx) => {
+              const s = idx * slot;
+              const e = s + slot;
+              if (elapsed >= s && elapsed < e) {
+                const local = elapsed - s;
+                const alpha =
+                  local < 140
+                    ? local / 140
+                    : local > slot - 160
+                      ? Math.max(0, (slot - local) / 160)
+                      : 1;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = makeFont(stage.fontSize);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = stage.color;
+                ctx.fillText(stage.text, W / 2, H / 2);
+                ctx.restore();
+              }
+            });
+          } else {
+            stages.forEach((stage) => {
+              if (elapsed >= stage.start && elapsed < stage.pulverizeAt) {
+                const p = Math.min(1, (elapsed - stage.start) / 360);
+                const ease = 1 - Math.pow(1 - p, 4);
+                const scaleX = 0.68 + 0.38 * ease;
+                const scaleY = 0.92 + 0.1 * ease;
+                const alpha = Math.min(1, p * 2.4);
+
+                ctx.save();
+                ctx.translate(W / 2, H / 2);
+                ctx.scale(scaleX, scaleY);
+                ctx.globalAlpha = alpha;
+                ctx.font = makeFont(stage.fontSize);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = stage.color;
+                ctx.fillText(stage.text, 0, 0);
+                ctx.restore();
+              } else if (elapsed >= stage.pulverizeAt) {
+                if (!stage.pulverized) {
+                  stage.pulverized = true;
+                  stage.particles = sampleWordParticles(stage);
+                }
+                for (let i = 0; i < stage.particles.length; i += 1) {
+                  const pt = stage.particles[i];
+                  if (pt.alpha <= 0.01) continue;
+                  anyParticleAlive = true;
+
+                  pt.x += pt.vx;
+                  pt.y += pt.vy;
+                  pt.vx *= 0.975;
+                  pt.vy += 0.035;
+                  pt.vy *= 0.98;
+                  pt.rot += pt.vrot;
+                  pt.alpha -= pt.decay;
+
+                  if (pt.alpha <= 0.01) continue;
+                  ctx.save();
+                  ctx.globalAlpha = Math.max(0, pt.alpha);
+                  ctx.fillStyle = pt.color;
+                  if (pt.isRect) {
+                    ctx.translate(pt.x, pt.y);
+                    ctx.rotate(pt.rot);
+                    ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
+                  } else {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.size * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+              }
+            });
+          }
+
+          if (elapsed < totalDuration && (elapsed < 1950 || anyParticleAlive || veilAlpha > 0.01)) {
+            pulverizeRaf = requestAnimationFrame(tick);
+          } else {
+            stopManifestoPulverize();
+          }
+        };
+
+        pulverizeRaf = requestAnimationFrame(tick);
+      };
+
+      const clearChain = () => {
+        chainTimers.forEach((id) => clearTimeout(id));
+        chainTimers = [];
+      };
+
+      const setActiveField = (key) => {
+        const k = String(key);
+        holisticRoot.setAttribute('data-active', k);
+        fields.forEach((f) => {
+          f.classList.toggle('is-active', f.dataset.holistic === k);
+        });
+        if (centerNode) {
+          centerNode.classList.toggle('is-active', k === 'center' || k === 'all');
+        }
+      };
+
+      const triggerSunburstChain = () => {
+        clearChain();
+        setActiveField('all');
+        runManifestoPulverize();
+
+        holisticRoot.classList.remove('is-chain-bloom');
+        fields.forEach((f) => f.classList.remove('is-chain-hit'));
+        rays.forEach((r) => r.classList.remove('is-lit'));
+        if (centerNode) {
+          centerNode.removeAttribute('data-beat');
+          centerNode.classList.remove('is-chain-pulse');
+          void centerNode.getBoundingClientRect();
+          centerNode.classList.add('is-chain-pulse');
+        }
+
+        const fList = Array.from(fields);
+
+        // Cascade field flares & radial rays behind the dissolving veil
+        [0, 1, 2].forEach((idx, step) => {
+          const id = setTimeout(() => {
+            if (!document.body.contains(holisticRoot)) return;
+            if (centerNode) centerNode.setAttribute('data-beat', String(idx));
+            const fieldEl = fList[idx];
+            if (fieldEl) {
+              fieldEl.classList.remove('is-chain-hit');
+              void fieldEl.getBoundingClientRect();
+              fieldEl.classList.add('is-chain-hit');
+            }
+            rays.forEach((r) => {
+              if (Number(r.dataset.rayField) === idx) {
+                r.classList.add('is-lit');
+              }
+            });
+          }, 80 + step * 520);
+          chainTimers.push(id);
+        });
+
+        // Full 360° Melipop sunburst bloom as the veil dissolves
+        chainTimers.push(
+          setTimeout(() => {
+            if (!document.body.contains(holisticRoot)) return;
+            if (centerNode) centerNode.removeAttribute('data-beat');
+            holisticRoot.classList.add('is-chain-bloom');
+            setActiveField('center');
+          }, 1680)
+        );
+
+        // Gently retract back to serene geometry
+        chainTimers.push(
+          setTimeout(() => {
+            if (!document.body.contains(holisticRoot)) return;
+            holisticRoot.classList.remove('is-chain-bloom');
+            fields.forEach((f) => f.classList.remove('is-chain-hit'));
+            rays.forEach((r) => r.classList.remove('is-lit'));
+            if (centerNode) {
+              centerNode.removeAttribute('data-beat');
+              centerNode.classList.remove('is-chain-pulse');
+            }
+            if (!isHovering) setActiveField('all');
+          }, 3150)
+        );
+      };
+
+      holisticRoot.querySelectorAll('[data-holistic]').forEach((el) => {
+        const key = el.dataset.holistic;
+        el.addEventListener('mouseenter', () => {
+          isHovering = true;
+          setActiveField(key);
+        });
+        el.addEventListener('focus', () => {
+          setActiveField(key);
+        });
+        el.addEventListener('click', () => {
+          if (key === 'center') {
+            triggerSunburstChain();
+            return;
+          }
+          setActiveField(key);
+        });
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            if (key === 'center') {
+              triggerSunburstChain();
+              return;
+            }
+            setActiveField(key);
+          }
+        });
+      });
+
+      const svgCanvas = holisticRoot.querySelector('.holistic-svg');
+      if (svgCanvas) {
+        svgCanvas.addEventListener('mouseleave', () => {
+          isHovering = false;
+          setActiveField('all');
+        });
+      }
+    }
+
     // Smooth scroll jump cards (e.g. Shop -> Next Drops ↓)
     mainEl.querySelectorAll('[data-scroll-to]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2613,9 +3272,169 @@
       closeModal();
     }
   });
+  if (lightboxClose) {
+    lightboxClose.addEventListener('click', closeLightbox);
+  }
+  if (lightboxEl) {
+    lightboxEl.addEventListener('click', (e) => {
+      if (e.target === lightboxEl || e.target === lightboxStage) {
+        closeLightbox();
+      }
+    });
+  }
+  if (lightboxImg) {
+    lightboxImg.setAttribute('draggable', 'false');
+    lightboxImg.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const zoomed = lightboxImg.classList.toggle('is-zoomed');
+      if (lightboxStage) lightboxStage.classList.toggle('is-zoomed', zoomed);
+    });
+  }
+  if (lightboxPrev) {
+    lightboxPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (lightboxItems.length > 1) {
+        lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+        renderLightboxSlide();
+      }
+    });
+  }
+  if (lightboxNext) {
+    lightboxNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (lightboxItems.length > 1) {
+        lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+        renderLightboxSlide();
+      }
+    });
+  }
   document.addEventListener('keydown', (e) => {
+    if (lightboxEl && !lightboxEl.hidden) {
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft' && lightboxItems.length > 1) {
+        lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+        renderLightboxSlide();
+      } else if (e.key === 'ArrowRight' && lightboxItems.length > 1) {
+        lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+        renderLightboxSlide();
+      }
+      return;
+    }
     if (e.key === 'Escape' && !modalBackdrop.hidden) closeModal();
   });
+
+  // Anti-image-theft protection (blocks save/copy/drag/long-press while preserving click-to-expand)
+  (function initImageProtection() {
+    let toastTimer = null;
+    let shieldTimer = null;
+
+    const showProtectToast = () => {
+      let toast = document.getElementById('protect-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'protect-toast';
+        toast.className = 'protect-toast';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.textContent = '© Melipop Design Lab — Images are protected';
+        document.body.appendChild(toast);
+      }
+      toast.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 1800);
+    };
+
+    const ensureWatermarkShield = () => {
+      let shield = document.getElementById('melipop-watermark-shield');
+      if (!shield) {
+        shield = document.createElement('div');
+        shield.id = 'melipop-watermark-shield';
+        shield.className = 'melipop-watermark-shield';
+        shield.setAttribute('aria-hidden', 'true');
+        const word = document.createElement('span');
+        word.className = 'melipop-wm-word';
+        word.textContent = 'Melipop';
+        shield.appendChild(word);
+        document.body.appendChild(shield);
+      }
+      return shield;
+    };
+
+    const flashWatermarkShield = () => {
+      const shield = ensureWatermarkShield();
+      shield.classList.remove('is-instant', 'is-focus-locked');
+      shield.classList.add('is-active');
+      if (shieldTimer) clearTimeout(shieldTimer);
+      shieldTimer = setTimeout(() => {
+        shield.classList.remove('is-active');
+      }, 2200);
+    };
+
+    const lockWatermarkForBlur = () => {
+      if (!lightboxEl || lightboxEl.hidden) return;
+      if (shieldTimer) {
+        clearTimeout(shieldTimer);
+        shieldTimer = null;
+      }
+      const shield = ensureWatermarkShield();
+      shield.classList.add('is-instant', 'is-focus-locked', 'is-active');
+    };
+
+    const unlockWatermarkFromBlur = () => {
+      const shield = document.getElementById('melipop-watermark-shield');
+      if (!shield || !shield.classList.contains('is-focus-locked')) return;
+      shield.classList.remove('is-instant', 'is-focus-locked', 'is-active');
+    };
+
+    window.addEventListener('blur', lockWatermarkForBlur);
+    window.addEventListener('focus', unlockWatermarkFromBlur);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) lockWatermarkForBlur();
+      else unlockWatermarkFromBlur();
+    });
+
+    const triggerProtectAlert = () => {
+      showProtectToast();
+      flashWatermarkShield();
+    };
+
+    const IMAGE_PROTECT_SELECTOR =
+      'img, .detail-hero, .detail-gallery-stage, .lightbox-stage, .lightbox-backdrop, .project-card-media, .shop-card-media, .zoo-stage, .zoo-inspector-stage, .studio-portrait-frame, .ba-compare, .ba-mini-card, .ba-proposal-media';
+
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target && e.target.closest && e.target.closest(IMAGE_PROTECT_SELECTOR)) {
+        e.preventDefault();
+        triggerProtectAlert();
+      }
+    });
+
+    document.addEventListener('dragstart', (e) => {
+      if (e.target && e.target.tagName === 'IMG') {
+        e.preventDefault();
+        triggerProtectAlert();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const key = String(e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && key === 's') {
+        e.preventDefault();
+        triggerProtectAlert();
+        return;
+      }
+      if (key === 'printscreen') {
+        triggerProtectAlert();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && key === 'c' && lightboxEl && !lightboxEl.hidden) {
+        e.preventDefault();
+        triggerProtectAlert();
+      }
+    });
+  })();
 
   window.addEventListener('hashchange', parseHash);
 

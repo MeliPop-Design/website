@@ -359,11 +359,43 @@ window.MELIPOP_DATA = {
       studio: 'ProDiseño · Municipality of Chacao',
       collaborators: 'Moisés P. Ramírez, Mario De Fina, Gabriela Mora, Vanessa Pan, José "Cheo" Carvajal & Jaime Cruz',
       client: 'Municipality of Chacao',
-      image: 'assets/images/chacao-drum-1.png',
+      image: 'assets/images/chacao-drum-plaza.jpg',
       images: [
-        'assets/images/chacao-drum-1.png',
-        'assets/images/chacao-drum-2.png',
-        'assets/images/chacao-drum-3.png',
+        {
+          src: 'assets/images/chacao-drum-plaza.jpg',
+          tag: 'Urban Plaza · Eco Punto',
+          label: 'Linear 5-stream Eco Punto recycling station installed in a public plaza in Chacao, Caracas — color-coded rolling drums & information totem',
+        },
+        {
+          src: 'assets/images/chacao-drum-park.jpg',
+          tag: 'Public Park · Radial Hub',
+          label: 'Radial Eco Punto configuration in a neighborhood park — compact 360° access for pedestrians paired with central wayfinding totem',
+        },
+        {
+          src: 'assets/images/chacao-drum-product.jpg',
+          tag: 'Product · Graphic Identity',
+          label: 'Contenedor Tipo-Tambor industrial design — rotating drum on tubular steel cradle with circular economy graphics (Reciclar · Diseñar · Producir · Distribuir · Reutilizar)',
+        },
+        {
+          src: 'assets/images/chacao-drum-system.jpg',
+          tag: 'System · Color Coding',
+          label: '5-stream material color system (Aluminium, Tetrapak, Paper/Cardboard, Glass, Plastic) paired with 1:1 human-scale linear station elevation',
+        },
+        {
+          src: 'assets/images/chacao-drum-configs.jpg',
+          tag: 'Modular Configurations',
+          label: 'Adaptable urban footprints — 5-drum radial island for open parks and 3-drum linear station for compact sidewalks',
+        },
+        {
+          src: 'assets/images/chacao-drum-ergonomics.jpg',
+          tag: 'Ergonomics · Mechanics',
+          label: 'Dimensions (100 × 45 cm), construction components, integrated plastic bottle crusher, and ergonomic 3-step rolling collection (Quitar → Rodar → Vaciar)',
+        },
+        {
+          src: 'assets/images/chacao-drum-prototypes.jpg',
+          tag: 'Models & 1:1 Prototype',
+          label: 'Iterative scale models testing rolling trolleys & multi-drum racks alongside the full-scale 1:1 green drum prototype',
+        },
       ],
       motif: 'vessels',
       story:
@@ -890,6 +922,7 @@ window.MELIPOP_DATA = {
       title: 'Magia Jumps Recreational Park',
       scale: 'M',
       subcategory: 'Interiors · Entertainment Venue',
+      status: 'Completed & Built',
       featured: false,
       year: 'c. 2016',
       location: 'Venezuela',
@@ -897,11 +930,38 @@ window.MELIPOP_DATA = {
       studio: 'Melipop',
       collaborators: 'Máxima Duda',
       client: 'Magia Jumps',
-      image: 'assets/images/magia-jumps-1.png',
+      image: 'assets/images/magia-jumps-interior.jpg',
       images: [
-        'assets/images/magia-jumps-1.png',
-        'assets/images/magia-jumps-2.png',
-        'assets/images/magia-jumps-3.png',
+        {
+          src: 'assets/images/magia-jumps-interior.jpg',
+          tag: 'Built · Interior & Lighting',
+          label: 'Completed recreational park interior — custom geometric suspended LED ceiling grid, panoramic wall murals, safety play floor & parents’ bar counter',
+        },
+        {
+          src: 'assets/images/magia-jumps-storefront.jpg',
+          tag: 'Built · Mall Storefronts',
+          label: 'Mall entrance façades — illuminated play-button glass doors, brand character signage & circus-train window vinyl graphics',
+        },
+        {
+          src: 'assets/images/magia-jumps-murals.jpg',
+          tag: 'Wall Graphics · Identity',
+          label: 'Bespoke large-scale wall graphic murals — vibrant magenta, lime, turquoise & yellow illustrated world wrapping the entire play arena',
+        },
+        {
+          src: 'assets/images/magia-jumps-plan.jpg',
+          tag: 'Plan · 940 m² Layout',
+          label: 'Architectural floor plan & area schedule — 428 m² active play zone, party rooms, parents’ lounge, food kiosks & Magia Toys shop (Stages 1 & 2)',
+        },
+        {
+          src: 'assets/images/magia-jumps-sections.jpg',
+          tag: 'Sections & Elevation',
+          label: 'Longitudinal architectural sections with suspended lighting grid & storefront glass/vinyl façade elevation',
+        },
+        {
+          src: 'assets/images/magia-jumps-before.jpg',
+          tag: 'Before · Raw Shell',
+          label: 'Existing raw shopping-mall concrete shell prior to spatial intervention, custom lighting and graphic build-out',
+        },
       ],
       motif: 'playground',
       story:
@@ -1084,14 +1144,14 @@ window.MELIPOP_DATA = {
           label: 'Opposite axonometric perspective showing custom oak wine & display shelving, stairwell, mustard lounge, mirrored gym & marble laundry counter',
         },
         {
-          src: 'assets/images/casa-kb-ground-hd.jpg',
+          src: 'assets/images/casa-kb-ground-hd.jpg?v=3',
           tag: 'Ground Floor · 3D Cutaway',
-          label: 'Redesigned Ground Floor (Erdgeschoss) — widened entry, reversed central oak staircase, renewed U-kitchen, marble dining room, fireplace lounge & anthracite louvered pergola terrace',
+          label: 'Redesigned Ground Floor (Erdgeschoss) — widened entry, reversed central oak staircase, home office/study with unobstructed folding doors, renewed U-kitchen, marble dining room, wood-burning Kamin lounge & furnished pergola terrace',
         },
         {
-          src: 'assets/images/casa-kb-upper-hd.jpg',
+          src: 'assets/images/casa-kb-upper-hd.jpg?v=2',
           tag: 'Upper Floor · 3D Cutaway',
-          label: 'Redesigned Upper Floor (Obergeschoss) — master suite, walk-in dressing corridor (Ankleide), expanded bathroom & new walk-in shower built over the closed 1967 stair void',
+          label: 'Redesigned Upper Floor (Obergeschoss) — master suite, walk-in dressing corridor (Ankleide), expanded bathroom with walk-in shower over the closed 1967 stair void, second upper bathroom & glass-railed balconies',
         },
         {
           src: 'assets/images/casa-kb-section-stairs-plan.jpg',
@@ -1416,12 +1476,38 @@ window.MELIPOP_DATA = {
       studio: 'Academic Project · M.Eng. Integrated Design (TH-OWL)',
       collaborators: 'Amanda Jardim, Melicia Planchart & Melissa Santodomingo',
       client: 'Academic Research Studio',
-      image: 'assets/images/formosa-1.jpg',
+      image: 'assets/images/formosa-section-hd.jpg',
       images: [
-        'assets/images/formosa-1.jpg',
-        'assets/images/formosa-2.jpg',
-        'assets/images/formosa-3.jpg',
-        'assets/images/formosa-4.jpg',
+        {
+          src: 'assets/images/formosa-section-hd.jpg',
+          tag: 'Section · Submerged Dome',
+          label: 'Coastal section-perspective — radial steel-truss roof ring, glazed concourses, arriving Hyperloop capsules & submerged hemispherical acrylic dome',
+        },
+        {
+          src: 'assets/images/formosa-axon-hd.jpg',
+          tag: 'Exploded Axonometric',
+          label: 'Exploded structural and programmatic layers — circular floor rings, curved acrylic dome shells, transit tubes & sculpted coastal lagoon plinth',
+        },
+        {
+          src: 'assets/images/formosa-masterplan-hd.jpg',
+          tag: 'Coastal Masterplan',
+          label: 'Aerial site masterplan on the Ria Formosa tidal estuary (Faro, Portugal) — interlocking sunken lagoon domes & submarine Hyperloop corridors',
+        },
+        {
+          src: 'assets/images/formosa-underwater-hd.jpg',
+          tag: 'Underwater Atrium',
+          label: 'Submerged acrylic vault interior — elevated translucent Hyperloop transit tubes, gliding capsules, viewing pod & pedestrian skybridge',
+        },
+        {
+          src: 'assets/images/formosa-interior-hd.jpg',
+          tag: 'Interior Concourse',
+          label: 'Main passenger concourse — sculptural tilted concrete core, panoramic turquoise glazing, radial roof fins & view into the sunken aquarium',
+        },
+        {
+          src: 'assets/images/formosa-diagram-hd.jpg',
+          tag: 'Diagram · Form Finding',
+          label: 'Computational design strategy — Space Syntax & Graph Theory (locus → topos → graph) and spatial bubble configuration iterations',
+        },
       ],
       motif: 'stadium',
       story:
@@ -1479,12 +1565,32 @@ window.MELIPOP_DATA = {
       studio: 'Developed while employed at AVANCIS GmbH',
       collaborators: '',
       client: 'glasstec 2022 · GTL Glass Technology Live Exhibition',
-      image: 'assets/images/solar-sculpture-1.png',
+      image: 'assets/images/solar-sculpture-card.jpg',
       images: [
-        'assets/images/solar-sculpture-1.png',
-        'assets/images/solar-sculpture-2.png',
-        'assets/images/solar-sculpture-3.png',
-        'assets/images/solar-sculpture-4.png',
+        {
+          src: 'assets/images/solar-sculpture-1.png',
+          tag: 'Built · Human Scale',
+          label: 'Full-scale Solar Sculpture at glasstec 2022 — exhibition visitor highlighting the monumental height and green-to-indigo iridescent SKALA solar glass gradient',
+          portrait: true,
+        },
+        {
+          src: 'assets/images/solar-sculpture-3.png',
+          tag: 'Built · Exhibition Hall',
+          label: 'Full-height exhibition view with visitors — five faceted vertical BIPV solar glass ribbons shimmering across the GTL Glass Technology Live hall',
+          portrait: true,
+        },
+        {
+          src: 'assets/images/solar-sculpture-2.png',
+          tag: 'Built · Iridescence',
+          label: 'Oblique angle revealing the full-height color shift from luminous turquoise and emerald to violet and cobalt blue',
+          portrait: true,
+        },
+        {
+          src: 'assets/images/solar-sculpture-4.png',
+          tag: 'Structure · Rear Frame',
+          label: 'Rear structural perspective showing the full-height freestanding galvanized steel truss frame and concealed solar module wiring',
+          portrait: true,
+        },
       ],
       motif: 'prism',
       story:
@@ -1508,8 +1614,8 @@ window.MELIPOP_DATA = {
       year: '2005–ongoing',
       location: 'Caracas, Venezuela',
       role: 'Architect Designer',
-      studio: 'Developed with LAB.PRO.FAB',
-      collaborators: 'Arch. Alejandro Haiek · Tiuna el Fuerte Foundation',
+      studio: 'Developed while employed at LAB.PRO.FAB',
+      collaborators: 'Lead Architect: Alejandro Haiek · Tiuna el Fuerte Foundation',
       client: 'Intersticial Park · Tiuna el Fuerte Foundation',
       image: 'assets/images/tiuna-1.png',
       images: [
@@ -1524,10 +1630,10 @@ window.MELIPOP_DATA = {
       process:
         'Concept and spatial explorations uniting modular structural planning, adaptive reuse of shipping containers, participatory social/ecological mapping, and vibrant tectonic detailing.',
       outcome:
-        'Internationally recognized community cultural infrastructure developed with LAB.PRO.FAB.',
+        'Internationally recognized community cultural infrastructure developed at LAB.PRO.FAB under Lead Architect Alejandro Haiek.',
       highlights: [
         'Intersticial Park cultural complex with adaptive container architecture',
-        'Concept & spatial explorations with Arch. Alejandro Haiek / LAB.PRO.FAB',
+        'Concept & spatial explorations at LAB.PRO.FAB (Lead Architect: Alejandro Haiek)',
         'Integrated social, cultural, and ecological civic programming',
       ],
     },
@@ -1543,11 +1649,43 @@ window.MELIPOP_DATA = {
       studio: 'Developed while employed at GLOCALSTUDIO (Caracas/Budapest)',
       collaborators: 'Arch. Bela & Dietrich Kunckel',
       client: 'Las Isletas Sports Complex',
-      image: 'assets/images/isletas-sport-1.jpg',
+      image: 'assets/images/isletas-sport-baseball.jpg',
       images: [
-        'assets/images/isletas-sport-1.jpg',
-        'assets/images/isletas-sport-2.jpg',
-        'assets/images/isletas-sport-3.jpg',
+        {
+          src: 'assets/images/isletas-sport-baseball.jpg',
+          tag: 'Render · Baseball Stadium',
+          label: 'Las Isletas Baseball Stadium — undulating white tensile wave-shell canopy spanning the terraced concrete grandstands',
+        },
+        {
+          src: 'assets/images/isletas-sport-1.jpg',
+          tag: 'Render · Basketball Dome',
+          label: 'Las Isletas Basketball Court — sculpted aerodynamic shell dome with exposed curved steel ribs shading the open-air court',
+        },
+        {
+          src: 'assets/images/isletas-sport-grandstand.jpg',
+          tag: 'Render · Grandstand & Ribs',
+          label: 'Interior grandstand perspective highlighting the rhythmic structural shell ribs, shaded seating tiers & court interface',
+        },
+        {
+          src: 'assets/images/isletas-sport-coast.jpg',
+          tag: 'Aerial · Coastal Site',
+          label: 'Caribbean coastal site overview — linking the CAPET educational building and the Las Isletas multi-sport campus above the shoreline',
+        },
+        {
+          src: 'assets/images/isletas-sport-models.jpg',
+          tag: '3D Shell Typologies',
+          label: 'Sculptural roof family across the sports complex — swimming pool complex, basketball dome, football stadium elevation & baseball shell',
+        },
+        {
+          src: 'assets/images/isletas-sport-structure.jpg',
+          tag: 'Structure & CAD Plan',
+          label: 'Baseball stadium structural plan paired with tensile membrane sketches and hand-held physical shell & rib prototype studies',
+        },
+        {
+          src: 'assets/images/isletas-sport-plans.jpg',
+          tag: 'Site Plans & Bioclimatic',
+          label: 'Masterplan layouts (football, swimming pools, basketball & baseball) paired with coastal wind, shade & salt-resistant climatic diagrams',
+        },
       ],
       motif: 'stadium',
       story:
@@ -1576,9 +1714,26 @@ window.MELIPOP_DATA = {
       client: 'Petrochemical Training Center (CAPET)',
       image: 'assets/images/isletas-capex-1.png',
       images: [
-        'assets/images/isletas-capex-1.png',
-        'assets/images/isletas-capex-2.png',
-        'assets/images/isletas-capex-3.png',
+        {
+          src: 'assets/images/isletas-capex-1.png',
+          tag: 'Physical Model · Overview',
+          label: 'Architectural scale model — perforated curved educational volume, shaded colonnade plaza & oval sunken courtyard patios',
+        },
+        {
+          src: 'assets/images/isletas-capex-2.png',
+          tag: 'Render · Coastal Arrival',
+          label: 'Exterior perspective — monolithic precast concrete lattice façade, coastal terraced stairways, flowering Flamboyán trees & xeriscape garden',
+        },
+        {
+          src: 'assets/images/isletas-capex-courtyard.jpg',
+          tag: 'Render · Shaded Courtyard',
+          label: 'Interior perforated-concrete courtyard patio shaded by a sculptural Flamboyán tree and overhanging colonnade slab',
+        },
+        {
+          src: 'assets/images/isletas-capex-model-2.jpg',
+          tag: 'Physical Model · Auditorium',
+          label: 'Scale model detail showing the faceted auditorium volume, stepped public terrace & circular sunken timber-floored patio',
+        },
       ],
       motif: 'truss',
       story:
@@ -1939,7 +2094,7 @@ window.MELIPOP_DATA = {
      ------------------------------------------------------------------------ */
   services: {
     intro: 'Spaces, architecture, objects, and workshops—designed to be built.',
-    availability: 'Berlin & Worldwide · EN · ES · DE',
+    availability: 'Berlin & Worldwide · EN · ES · DE · FR',
     roadmap: [
       {
         num: '01',
@@ -2347,8 +2502,16 @@ window.MELIPOP_DATA = {
   studio: {
     portrait: 'assets/images/melicia-portrait-color.jpg',
     portraitAlt: 'Melicia Planchart — Architect, Computational Designer, and Founder of Melipop Design Lab',
+    profileLead:
+      'Melipop is a Berlin-based spatial and product design practice founded by Melicia Planchart — shaping the scenography of everyday spaces and curating the objects that accompany us.',
     profile:
-      'Melipop is a spatial and product design practice founded by Melicia Planchart — Architect, M.Eng. Computational Designer, and Lecturer based in Berlin. Working across Germany and Venezuela, the studio bridges architecture, interior concepts, product design, digital fabrication, and academic teaching.',
+      'Working across Germany and Venezuela, the studio bridges architecture, space curation, interior concepts, product design, digital fabrication, and academic teaching — led by an Architect, M.Eng. Computational Designer, and Lecturer.',
+    profileFocus: [
+      'Space & Object Curation',
+      'Architecture & Interiors',
+      'Products & Games',
+      'Computational Design & Teaching',
+    ],
     trajectory: [
       'Architect, Researcher & Lecturer — FAU UCV, Caracas',
       'Product, Social & Design Innovation — ProDiseño + UCAB',
@@ -2359,19 +2522,32 @@ window.MELIPOP_DATA = {
     ],
     cv: {
       furtherStudies: [
+        'Architecture Studies — ENSA Paris-Val de Seine, France',
         'Product Management & Development — IU Akademie, Germany',
         'Entrepreneurship Program — Berlin',
         'Mechanical Engineering Studies',
       ],
       languages: [
-        'English · Spanish · German',
-        'Based in Berlin · Working across Europe & Latin America',
+        'Berlin · Working across Europe & Latin America',
+        'English · Spanish · German · French',
       ],
-      skills: {
-        Technical: ['Grasshopper', 'Rhino 3D', 'Rhino.Inside', 'Revit / BIM', 'Geometry Optimization', 'CFD & Solar Simulation', 'CNC / Laser Cutting', '3D Printing'],
-        Design: ['Architecture & Spatial Design', 'Interior Concepts & Lighting', 'Furniture & Product Design', 'UX & Product Prototyping'],
-        Leadership: ['Computational Team Lead', 'Product Ownership', 'Project Coordination', 'Teaching & Mentoring'],
-      },
+      capabilities: [
+        {
+          accent: 'yellow',
+          title: 'Design & Curate',
+          keywords: ['Architecture', 'Interiors', 'Space Curation', 'Color Schemes', 'Textures', 'Lighting', 'Furniture', 'Products', 'Design Thinking'],
+        },
+        {
+          accent: 'pink',
+          title: 'Code & Make',
+          keywords: ['Parametric Modeling', 'Rationalization', 'Form-Finding', '3D', 'Grasshopper', 'Digital Fabrication', 'CNC', 'Laser', '3D Print', 'UX', 'Hands-On'],
+        },
+        {
+          accent: 'blue',
+          title: 'Lead & Teach',
+          keywords: ['Computational Lead', 'Product Development', 'Product Ownership', 'Project Coordination', 'Research', 'Teaching', 'Mentoring', 'Workshops'],
+        },
+      ],
     },
     creditsStatement:
       'Melipop brings together independent projects, collaborations and selected professional work developed by Melicia Planchart across studios, institutions and multidisciplinary teams. Every project credits the corresponding studio, institution and collaborators and identifies Melicia’s specific role.',
@@ -2436,12 +2612,14 @@ window.MELIPOP_DATA = {
         projectId: 'residential-complex-los-chorros',
         type: 'person',
       },
-      { name: 'ProDiseño', context: 'Object Design', projectId: 'chacao-drum-container', type: 'org' },
-      { name: 'AVANCIS', context: 'DHL LEJ Parkhaus · glasstec live GLT', projectId: 'dhl-lej-parkhaus', type: 'org' },
-      { name: 'LAB.PRO.FAB', context: 'Tiuna el Fuerte', projectId: 'tiuna-el-fuerte', type: 'org' },
+      { name: 'UCV · FAU', context: 'Teaching, Research & Monograph', href: '#work/research', type: 'org' },
+      { name: 'Papers & Publications', context: '7 Works · ResearchGate & Conferences', href: 'https://www.researchgate.net/profile/Melicia-Planchart-2/research', type: 'org' },
+      { name: 'Advanced Building Skins', context: 'BIPV Conference Papers (2022–2023)', href: '#work/research', type: 'org' },
+      { name: 'TH-OWL', context: 'M.Eng. Integrated Design & Thesis', href: '#work/research', type: 'org' },
+      { name: 'AVANCIS', context: 'DHL LEJ Parkhaus · glasstec · BIPV Papers', projectId: 'dhl-lej-parkhaus', type: 'org' },
+      { name: 'ProDiseño + UCAB', context: 'Product & Social Innovation', projectId: 'chacao-drum-container', type: 'org' },
       { name: 'GLOCALSTUDIO', context: 'Las Isletas · Hotel ZRPV', projectId: 'las-isletas-sports-facilities', type: 'org' },
-      { name: 'FAU UCV', context: 'Design Education & Research', href: '#work/research', type: 'org' },
-      { name: 'TH-OWL', context: 'M.Eng. Integrated Design', href: '#work/research', type: 'org' },
+      { name: 'LAB.PRO.FAB', context: 'Tiuna el Fuerte', projectId: 'tiuna-el-fuerte', type: 'org' },
     ],
     links: {
       cvUrl: '#studio/cv',

@@ -25,7 +25,7 @@
     href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@700;800&family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261230p" />
+  <link rel="stylesheet" href="css/styles.css?v=20261230zzg" />
 </head>
 
 <body>
@@ -91,6 +91,21 @@
     </div>
   </div>
 
+  <!-- Full-Resolution Image Lightbox -->
+  <div class="lightbox-backdrop" id="image-lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Enlarged image view">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close enlarged image">
+      <span>Close</span>
+      <span aria-hidden="true">×</span>
+    </button>
+    <button type="button" class="lightbox-nav is-prev" id="lightbox-prev" aria-label="Previous image" hidden>←</button>
+    <figure class="lightbox-stage" id="lightbox-stage">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" decoding="async" draggable="false" />
+      <figcaption class="lightbox-caption" id="lightbox-caption" hidden></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav is-next" id="lightbox-next" aria-label="Next image" hidden>→</button>
+    <span class="lightbox-counter" id="lightbox-counter" hidden></span>
+  </div>
+
   <!-- Site Footer -->
   <footer class="site-footer">
     <div class="footer-grid">
@@ -127,9 +142,9 @@
     </div>
   </footer>
 
-  <script src="js/data.js?v=20261230p"></script>
+  <script src="js/data.js?v=20261230zzg"></script>
   <script src="js/artwork.js?v=20261229c"></script>
-  <script src="js/app.js?v=20261230p"></script>
+  <script src="js/app.js?v=20261230zzg"></script>
 </body>
 
 </html>
