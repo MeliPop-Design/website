@@ -18,7 +18,7 @@ window.MELIPOP_DATA = {
     { id: 'S', label: 'Products', shortDesc: 'Games, toys, books, objects & prototypes' },
     { id: 'M', label: 'Interiors', shortDesc: 'Children’s rooms, residences & playgrounds' },
     { id: 'L', label: 'Architecture', shortDesc: 'Houses & residential complexes' },
-    { id: 'XL', label: 'Large Scale', shortDesc: 'Computational façades, civic & hospitality' },
+    { id: 'XL', label: 'Integrated Design', shortDesc: 'Integrated design & large-scale architecture' },
   ],
 
   /* ------------------------------------------------------------------------
@@ -51,12 +51,12 @@ window.MELIPOP_DATA = {
     },
     {
       scale: 'XL',
-      image: 'assets/images/dhl-1.png',
-      motif: 'bipv',
-      alt: 'DHL Parkhouse Campus LEJ — Computational BIPV Façade System',
-      caption: 'DHL Parkhouse, Campus LEJ — BIPV Façade',
-      category: 'XL · Large Scale · Computational Design',
-      projectId: 'dhl-lej-parkhaus',
+      image: 'assets/images/formosa-section-hd.jpg',
+      motif: 'stadium',
+      alt: 'Formosa Hub — Coastal Hyperloop Mobility Hub & Submerged Dome',
+      caption: 'Formosa Hub — Hyperloop Mobility Hub',
+      category: 'XL · Integrated Design & Architecture',
+      projectId: 'formosa-hub',
     },
   ],
 
@@ -312,42 +312,6 @@ window.MELIPOP_DATA = {
       ],
     },
     {
-      id: 'skala-rules-app',
-      title: 'SKALA Rules Design App',
-      scale: 'S',
-      subcategory: 'Object design and prototypes',
-      featured: true,
-      year: '2024',
-      location: 'Germany',
-      role: 'Computational Design Lead & Product Owner',
-      studio: 'Developed while employed at AVANCIS GmbH',
-      collaborators: 'Melicia Planchart & Doğancan Yilmaz',
-      client: 'AVANCIS GmbH',
-      image: 'assets/images/skala-app-1.png',
-      images: [
-        'assets/images/skala-app-1.png',
-        'assets/images/skala-app-3.png',
-      ],
-      motif: 'bipv',
-      story:
-        'Interactive browser-based parametric configurator supporting early-stage architectural decisions in solar façade projects, connecting concept design directly with manufacturing constraints and technical planning.',
-      process:
-        'Defined the parametric strategy, UX scope, and real-time engineering parameters—coordinating development so architects can adjust module size, power output, colour, mounting system, and clamp positions live.',
-      outcome:
-        'Published live web configurator producing real-time previews and downloadable publish-ready technical outputs that accelerate client alignment and project feasibility.',
-      highlights: [
-        'Real-time adjustment of module dimensions, power output, colour, and mounting clamps',
-        'Direct bridge between early architectural concept design and factory constraints',
-        'Downloadable publish-ready configuration outputs for client review',
-      ],
-      links: [
-        {
-          label: 'Launch SKALA Rules App ↗',
-          url: 'https://skala-tool.netlify.app',
-        },
-      ],
-    },
-    {
       id: 'chacao-drum-container',
       title: 'Drum Recycling Container ("Contenedor Tipo-Tambor")',
       scale: 'S',
@@ -422,12 +386,33 @@ window.MELIPOP_DATA = {
       studio: 'ProDiseño · Municipality of Chacao',
       collaborators: 'Chacao Community',
       client: 'Municipality of Chacao',
-      image: 'assets/images/chacao-backpack-1.png',
+      image: 'assets/images/chacao-backpack-lookbook.jpg',
       images: [
-        'assets/images/chacao-backpack-1.png',
-        'assets/images/chacao-backpack-2.png',
-        'assets/images/chacao-backpack-3.png',
-        'assets/images/chacao-backpack-4.png',
+        {
+          src: 'assets/images/chacao-backpack-lookbook.jpg',
+          tag: 'Lookbook · Upcycled',
+          label: 'Recycled City-Banner Backpacks worn in everyday urban use — each piece unique from repurposed municipal vinyl tarpaulins',
+        },
+        {
+          src: 'assets/images/chacao-backpack-kit.jpg',
+          tag: 'DIY · No-Sew Kit',
+          label: 'No-sew fabrication kit — pre-cut municipal vinyl banner strips, rivet gun, rivets, tape & simple hand tools for local assembly',
+        },
+        {
+          src: 'assets/images/chacao-backpack-model-1.jpg',
+          tag: 'Prototype · Sport',
+          label: 'Expandable roll-top green & white banner backpack with cross-riveted straps',
+        },
+        {
+          src: 'assets/images/chacao-backpack-model-2.jpg',
+          tag: 'Prototype · Everyday',
+          label: 'Compact folded daypack configuration crafted from green municipal vinyl banners',
+        },
+        {
+          src: 'assets/images/chacao-backpack-model-3.jpg',
+          tag: 'Prototype · Detail',
+          label: 'Close-up strap & closure geometry riveted without sewing machines',
+        },
       ],
       motif: 'vessels',
       story:
@@ -1292,129 +1277,12 @@ window.MELIPOP_DATA = {
       ],
     },
 
-    // ================= XL · LARGE SCALE =====================================
-    {
-      id: 'dhl-lej-parkhaus',
-      title: 'DHL Parkhouse, Campus LEJ — BIPV Façade',
-      scale: 'XL',
-      subcategory: 'Large Scale · Computational Design',
-      featured: true,
-      year: '2023–2024',
-      location: 'Leipzig, Germany',
-      role: 'Architect, Computational Design & Team Lead',
-      studio: 'Developed while employed at AVANCIS GmbH',
-      collaborators: 'Architektur Von Domaros (original concept)',
-      client: 'DHL',
-      image: 'assets/images/dhl-1.png',
-      images: [
-        'assets/images/dhl-1.png',
-        'assets/images/dhl-2.png',
-        'assets/images/dhl-3.png',
-        'assets/images/dhl-4.png',
-      ],
-      motif: 'bipv',
-      story:
-        'Large-scale Building-Integrated Photovoltaics (BIPV) façade system for the DHL Campus LEJ parking structure in Leipzig, translating a sculpted architectural concept into a buildable, high-efficiency solar skin.',
-      process:
-        'Led technical consultancy, parametric form-finding, and shape rationalization—reducing 109 bespoke panel sizes down to 43 special sizes and standardizing the complex envelope into 10 substructure types with < 10° downward-facing tilt.',
-      outcome:
-        'Built 2,820 m² BIPV façade integrating 440 SKALA solar modules, demonstrating computational geometry optimization at industrial infrastructure scale.',
-      highlights: [
-        '2,820 m² façade area with 440 AVANCIS SKALA solar modules',
-        'Shape rationalization reduced special panel sizes from 109 down to 43',
-        '10 standardized substructure types with < 10° downward-facing tilt',
-      ],
-    },
-    {
-      id: 'parametric-democube',
-      title: 'DemoCube — Parametric Façades Demo Building',
-      scale: 'L',
-      subcategory: 'Architecture · Parametric Façades',
-      featured: false,
-      year: '2021–2025',
-      location: 'Germany',
-      role: 'Designer, Product Owner & Computational Design Team Lead',
-      studio: 'Developed while employed at AVANCIS GmbH',
-      collaborators: 'Computational Design Team',
-      client: 'AVANCIS GmbH · R&D',
-      image: 'assets/images/democube-1-hd.jpg',
-      images: [
-        {
-          src: 'assets/images/democube-1-hd.jpg',
-          tag: '3D Render · Envelope',
-          label: 'DemoCube demonstrator building — modular matte SKALA BIPV facade panels & glazed diagonal-braced atrium',
-        },
-        {
-          src: 'assets/images/democube-2-hd.jpg',
-          tag: '5-Layer Methodology',
-          label: 'From architectural sketch to parametric mesh, solar irradiation map, substructure grid & integrated BIPV skin',
-        },
-        {
-          src: 'assets/images/democube-3-hd.jpg',
-          tag: 'Solar Yield Comparison',
-          label: 'Parametric façade pattern comparison — Vertical Alternating (19,414 kWh/yr) vs. Horizontal Bands (28,021 kWh/yr, +44% yield)',
-        },
-        {
-          src: 'assets/images/democube-4-hd.jpg',
-          tag: 'Automated Report',
-          label: '6-page automated Solar Facade Consultancy energy yield, weather, radiation heatmap & system-loss report',
-        },
-        {
-          src: 'assets/images/democube-5-hd.jpg',
-          tag: 'Workflow Roadmap',
-          label: 'Automated BIPV paneling distribution pipeline — generative data pool, performance metrics, clustering & selection',
-        },
-      ],
-      motif: 'bipv',
-      story:
-        'A fully parametrically designed demonstrator building (DemoCube) and genetic façade-paneling algorithm serving as an architectural testbed for BIPV pattern configuration, solar radiation analysis, and performance comparison across locations and time frames.',
-      process:
-        'Combined genetic algorithm search and convergence (optimizing standard vs. short SKALA modules, passive elements, installed kWp capacity, and cost ratio) with automated radiation simulations and energetic performance reporting.',
-      outcome:
-        'Applied computational workflow supporting incoming BIPV projects with automated Total Annual Irradiation, Effective PV Area, Expected Annual Energy Yield, and CO₂ Savings estimates—accompanied by the paper "Parametric Design as a Pattern Configuration Tool for Facades".',
-      highlights: [
-        'Genetic algorithm optimization: 127 standard + 53 short SKALA modules, 57 m² passive elements, 24.3 kWp installed capacity',
-        'Automated solar radiation simulations and energetic performance & CO₂ savings reports',
-        'Published research paper: "Parametric Design as a Pattern Configuration Tool for Facades"',
-      ],
-    },
-    {
-      id: 'avancis-bim-workflow',
-      title: 'BIM Family & Rhino.Inside Automation Workflow',
-      scale: 'XL',
-      subcategory: 'Large Scale · Computational Design',
-      featured: false,
-      year: '2023–2025',
-      location: 'Germany',
-      role: 'Product Owner',
-      studio: 'Developed while employed at AVANCIS GmbH',
-      collaborators: 'Digital Tool Development Team',
-      client: 'AVANCIS GmbH',
-      image: 'assets/images/bim-1.png',
-      images: [
-        'assets/images/bim-1.png',
-        'assets/images/bim-2.png',
-        'assets/images/bim-3.png',
-        'assets/images/bim-4.png',
-      ],
-      motif: 'prism',
-      story:
-        'Digital toolset bridging parametric design and BIM production: a published Revit BIM family for the SKALA solar module paired with a Revit + Rhino.Inside + Grasshopper workflow automating façade panel distribution and IFC interoperability.',
-      process:
-        'Led parametric strategy, project scope, team follow-up, and Speckle/BIM automation—delivering publish-ready Revit family layouts, downloadable PDF user manuals, and Grasshopper scripts for direct model handling.',
-      outcome:
-        'Streamlined technical consultancy and client adoption of BIPV systems across Revit and IFC environments.',
-      highlights: [
-        'Parametric Revit BIM family for SKALA solar modules published online for client download',
-        'Revit + Rhino.Inside + Grasshopper automated panel distribution with IFC interoperability',
-        'Delivered with complete Revit Family User Manual PDF and Speckle connector workflows',
-      ],
-    },
+    // ================= XL · INTEGRATED DESIGN & ARCHITECTURE ================
     {
       id: 'abm-high-rise',
       title: 'ABM High Rise Building',
       scale: 'XL',
-      subcategory: 'Large Scale · Computational Design',
+      subcategory: 'Integrated Design & Architecture',
       featured: false,
       year: '2019',
       location: 'Detmold, Germany',
@@ -1468,7 +1336,7 @@ window.MELIPOP_DATA = {
       id: 'formosa-hub',
       title: 'Formosa Hub — Hyperloop Mobility Hub',
       scale: 'XL',
-      subcategory: 'Large Scale · Computational Design',
+      subcategory: 'Integrated Design & Architecture',
       featured: true,
       year: '2020',
       location: 'Portugal Coast',
@@ -1526,7 +1394,7 @@ window.MELIPOP_DATA = {
       id: 'nethra-sculpture',
       title: 'Nethra — Ephemeral Interactive Sculpture',
       scale: 'XL',
-      subcategory: 'Large Scale · Computational Design',
+      subcategory: 'Integrated Design · Spatial Installation',
       featured: false,
       year: 'c. 2020',
       location: 'Berlin, Germany (Reichstag Lawn)',
@@ -1557,7 +1425,7 @@ window.MELIPOP_DATA = {
       id: 'glasstec-live-glt-prototype',
       title: 'Solar Sculpture — glasstec live GLT',
       scale: 'XL',
-      subcategory: 'Large Scale · Exhibition Prototype',
+      subcategory: 'Integrated Design · Exhibition Prototype',
       featured: false,
       year: '2022',
       location: 'Düsseldorf, Germany',
@@ -1609,7 +1477,7 @@ window.MELIPOP_DATA = {
       id: 'tiuna-el-fuerte',
       title: 'Tiuna El Fuerte — Cultural Building',
       scale: 'XL',
-      subcategory: 'Large Scale · Civic & Cultural',
+      subcategory: 'Integrated Design · Civic & Cultural',
       featured: false,
       year: '2005–ongoing',
       location: 'Caracas, Venezuela',
@@ -1704,7 +1572,7 @@ window.MELIPOP_DATA = {
       id: 'isletas-capex',
       title: 'Isletas Capex — Educational Building',
       scale: 'XL',
-      subcategory: 'Large Scale · Educational',
+      subcategory: 'Integrated Design · Educational',
       featured: false,
       year: '2011',
       location: 'CAPET Las Isletas, Venezuela',
@@ -1810,6 +1678,162 @@ window.MELIPOP_DATA = {
         '40,000 m² Hotel & Convention Center competition scheme (2009)',
         'Sculpted tower silhouette paired with shaded public courtyard terraces',
         'Developed with GLOCALSTUDIO (Caracas/Budapest)',
+      ],
+    },
+  ],
+
+  /* ------------------------------------------------------------------------
+     TECHNICAL PROFILE PROJECTS (Rendered on technical.html — Powered by Melicia Planchart)
+     Computational Design, BIPV Façade Engineering & BIM Automation
+     ------------------------------------------------------------------------ */
+  technicalProjects: [
+    {
+      id: 'dhl-lej-parkhaus',
+      techCategory: 'bipv',
+      title: 'DHL Parkhouse, Campus LEJ — BIPV Façade',
+      scale: 'XL',
+      subcategory: 'BIPV Façade Engineering',
+      year: '2023–2024',
+      location: 'Leipzig, Germany',
+      role: 'Architect, Computational Design & Team Lead',
+      studio: 'Developed while employed at AVANCIS GmbH',
+      collaborators: 'Architektur Von Domaros (original concept)',
+      client: 'DHL',
+      image: 'assets/images/dhl-1.png',
+      images: [
+        'assets/images/dhl-1.png',
+        'assets/images/dhl-2.png',
+        'assets/images/dhl-3.png',
+        'assets/images/dhl-4.png',
+      ],
+      story:
+        'Large-scale Building-Integrated Photovoltaics (BIPV) façade system for the DHL Campus LEJ parking structure in Leipzig, translating a sculpted architectural concept into a buildable, high-efficiency solar skin.',
+      process:
+        'Led technical consultancy, parametric form-finding, and shape rationalization—reducing 109 bespoke panel sizes down to 43 special sizes and standardizing the complex envelope into 10 substructure types with < 10° downward-facing tilt.',
+      outcome:
+        'Built 2,820 m² BIPV façade integrating 440 SKALA solar modules, demonstrating computational geometry optimization at industrial infrastructure scale.',
+      highlights: [
+        '2,820 m² façade area with 440 AVANCIS SKALA solar modules',
+        'Shape rationalization reduced special panel sizes from 109 down to 43',
+        '10 standardized substructure types with < 10° downward-facing tilt',
+      ],
+    },
+    {
+      id: 'parametric-democube',
+      techCategory: 'bipv',
+      title: 'DemoCube — Parametric Façades Demo Building',
+      scale: 'XL',
+      subcategory: 'BIPV Optimization & Yield Simulation',
+      year: '2021–2025',
+      location: 'Germany',
+      role: 'Designer, Product Owner & Computational Design Team Lead',
+      studio: 'Developed while employed at AVANCIS GmbH',
+      collaborators: 'Computational Design Team',
+      client: 'AVANCIS GmbH · R&D',
+      image: 'assets/images/democube-1-hd.jpg',
+      images: [
+        {
+          src: 'assets/images/democube-1-hd.jpg',
+          tag: '3D Render · Envelope',
+          label: 'DemoCube demonstrator building — modular matte SKALA BIPV facade panels & glazed diagonal-braced atrium',
+        },
+        {
+          src: 'assets/images/democube-2-hd.jpg',
+          tag: '5-Layer Methodology',
+          label: 'From architectural sketch to parametric mesh, solar irradiation map, substructure grid & integrated BIPV skin',
+        },
+        {
+          src: 'assets/images/democube-3-hd.jpg',
+          tag: 'Solar Yield Comparison',
+          label: 'Parametric façade pattern comparison — Vertical Alternating (19,414 kWh/yr) vs. Horizontal Bands (28,021 kWh/yr, +44% yield)',
+        },
+        {
+          src: 'assets/images/democube-4-hd.jpg',
+          tag: 'Automated Report',
+          label: '6-page automated Solar Facade Consultancy energy yield, weather, radiation heatmap & system-loss report',
+        },
+        {
+          src: 'assets/images/democube-5-hd.jpg',
+          tag: 'Workflow Roadmap',
+          label: 'Automated BIPV paneling distribution pipeline — generative data pool, performance metrics, clustering & selection',
+        },
+      ],
+      story:
+        'A fully parametrically designed demonstrator building (DemoCube) and genetic façade-paneling algorithm serving as an architectural testbed for BIPV pattern configuration, solar radiation analysis, and performance comparison across locations and time frames.',
+      process:
+        'Combined genetic algorithm search and convergence (optimizing standard vs. short SKALA modules, passive elements, installed kWp capacity, and cost ratio) with automated radiation simulations and energetic performance reporting.',
+      outcome:
+        'Applied computational workflow supporting incoming BIPV projects with automated Total Annual Irradiation, Effective PV Area, Expected Annual Energy Yield, and CO₂ Savings estimates—accompanied by the paper "Parametric Design as a Pattern Configuration Tool for Facades".',
+      highlights: [
+        'Genetic algorithm optimization: 127 standard + 53 short SKALA modules, 57 m² passive elements, 24.3 kWp installed capacity',
+        'Automated solar radiation simulations and energetic performance & CO₂ savings reports',
+        'Published research paper: "Parametric Design as a Pattern Configuration Tool for Facades"',
+      ],
+    },
+    {
+      id: 'avancis-bim-workflow',
+      techCategory: 'bim',
+      title: 'BIM Family & Rhino.Inside Automation Workflow',
+      scale: 'XL',
+      subcategory: 'BIM Automation · Revit & IFC',
+      year: '2023–2025',
+      location: 'Germany',
+      role: 'Product Owner',
+      studio: 'Developed while employed at AVANCIS GmbH',
+      collaborators: 'Digital Tool Development Team',
+      client: 'AVANCIS GmbH',
+      image: 'assets/images/bim-1.png',
+      images: [
+        'assets/images/bim-1.png',
+        'assets/images/bim-2.png',
+        'assets/images/bim-3.png',
+        'assets/images/bim-4.png',
+      ],
+      story:
+        'Digital toolset bridging parametric design and BIM production: a published Revit BIM family for the SKALA solar module paired with a Revit + Rhino.Inside + Grasshopper workflow automating façade panel distribution and IFC interoperability.',
+      process:
+        'Led parametric strategy, project scope, team follow-up, and Speckle/BIM automation—delivering publish-ready Revit family layouts, downloadable PDF user manuals, and Grasshopper scripts for direct model handling.',
+      outcome:
+        'Streamlined technical consultancy and client adoption of BIPV systems across Revit and IFC environments.',
+      highlights: [
+        'Parametric Revit BIM family for SKALA solar modules published online for client download',
+        'Revit + Rhino.Inside + Grasshopper automated panel distribution with IFC interoperability',
+        'Delivered with complete Revit Family User Manual PDF and Speckle connector workflows',
+      ],
+    },
+    {
+      id: 'skala-rules-app',
+      techCategory: 'bim',
+      title: 'SKALA Rules Design App',
+      scale: 'XL',
+      subcategory: 'Parametric Web Configurator',
+      year: '2024',
+      location: 'Germany',
+      role: 'Computational Design Lead & Product Owner',
+      studio: 'Developed while employed at AVANCIS GmbH',
+      collaborators: 'Melicia Planchart & Doğancan Yilmaz',
+      client: 'AVANCIS GmbH',
+      image: 'assets/images/skala-app-1.png',
+      images: [
+        'assets/images/skala-app-1.png',
+        'assets/images/skala-app-3.png',
+      ],
+      story:
+        'Interactive browser-based parametric configurator supporting early-stage architectural decisions in solar façade projects, connecting concept design directly with manufacturing constraints and technical planning.',
+      process:
+        'Defined the parametric strategy, UX scope, and real-time engineering parameters—coordinating development so architects can adjust module size, power output, colour, mounting system, and clamp positions live.',
+      outcome:
+        'Published live web configurator producing real-time previews and downloadable publish-ready technical outputs that accelerate client alignment and project feasibility.',
+      highlights: [
+        'Real-time adjustment of module dimensions, power output, colour, and mounting clamps',
+        'Direct bridge between early architectural concept design and factory constraints',
+        'Downloadable publish-ready configuration outputs for client review',
+      ],
+      links: [
+        {
+          label: 'Launch SKALA Rules App ↗',
+          url: 'https://skala-tool.netlify.app',
+        },
       ],
     },
   ],

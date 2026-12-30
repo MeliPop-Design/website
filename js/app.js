@@ -180,7 +180,7 @@
       S: 344,
       M: 364,
       L: 492,
-      XL: 440,
+      XL: 650,
       BADGE_S: 72,
       BADGE_M: 86,
       BADGE_L: 68,
@@ -811,20 +811,22 @@
           </div>
         </article>
 
-        <!-- 04. Papers & Publications -->
+        <!-- 04. Technical Profile, Papers & BIPV / BIM -->
         <article class="research-card is-wide is-accent-purple" id="research-publications">
           <div class="research-card-head is-split">
             <div class="research-card-title-group">
               <span class="research-num">04</span>
-              <h3>Papers &amp; Publications</h3>
-              <span class="eyebrow">${rt.publications.length} works</span>
+              <h3>Technical Profile · Papers, BIPV &amp; BIM</h3>
+              <span class="eyebrow">Powered by Melicia Planchart</span>
             </div>
-            <a href="${escapeHtml(rgUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
-              ResearchGate Profile ↗
+            <a href="technical.html" class="btn btn-blue">
+              Open Technical Profile &amp; CV ↗
             </a>
           </div>
           <div class="research-subblock">
-            ${renderPublicationsList(rt.publications, rgUrl)}
+            <p style="margin:0; color:var(--ink-muted); font-size:0.95rem;">
+              Computational design, BIPV façade engineering (DHL LEJ, DemoCube), Revit &amp; Rhino.Inside BIM automation, SKALA Rules App, and all ${rt.publications.length} academic ResearchGate publications live in a dedicated technical dossier and printable CV.
+            </p>
           </div>
         </article>
       </div>
@@ -1784,8 +1786,8 @@
                 <div class="studio-links-grid">
                   <a href="${escapeHtml(st.links.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-blue">LinkedIn ↗</a>
                   <a href="mailto:${escapeHtml(st.links.email)}" class="btn btn-pink">Email the Studio</a>
-                  <a href="${escapeHtml(st.links.researchGateUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary studio-link-full">
-                    ResearchGate · Papers &amp; Publications (${DATA.researchAndTeaching.publications.length}) ↗
+                  <a href="technical.html" class="btn btn-primary studio-link-full">
+                    Technical Profile &amp; CV · Computational Design, BIPV &amp; BIM ↗
                   </a>
                 </div>
               </div>
@@ -2754,32 +2756,35 @@
           {
             text: 'MAKE',
             start: 0,
-            pulverizeAt: 520,
+            pulverizeAt: 480,
             color: '#C9E600',
-            dust: ['#C9E600', '#FAF8F2'],
             pulverized: false,
             particles: [],
             fontSize: 120,
+            minX: 0,
+            maxX: W,
           },
           {
             text: 'PLAY',
-            start: 560,
-            pulverizeAt: 1080,
+            start: 620,
+            pulverizeAt: 1100,
             color: '#FF4A1C',
-            dust: ['#FF4A1C', '#C9E600'],
             pulverized: false,
             particles: [],
             fontSize: 120,
+            minX: 0,
+            maxX: W,
           },
           {
             text: 'TRANSFORM',
-            start: 1120,
-            pulverizeAt: 1680,
+            start: 1240,
+            pulverizeAt: 1780,
             color: '#FAF8F2',
-            dust: ['#3B74FF', '#C9E600', '#FF4A1C', '#FAF8F2'],
             pulverized: false,
             particles: [],
             fontSize: 120,
+            minX: 0,
+            maxX: W,
           },
         ];
 
@@ -2792,6 +2797,8 @@
           const measured = ctx.measureText(stage.text).width || probe * 2;
           stage.fontSize = Math.min((probe * (W * 0.86)) / measured, H * 0.36, 260);
         });
+
+        const erosionDur = 280;
 
         const sampleWordParticles = (stage) => {
           const off = document.createElement('canvas');
@@ -2807,7 +2814,7 @@
           octx.fillText(stage.text, W / 2, H / 2);
 
           const imgData = octx.getImageData(0, 0, W, H).data;
-          let step = Math.max(4, Math.round(Math.min(W, H) / 115));
+          let step = Math.max(2, Math.round(Math.min(W, H) / 210));
 
           const collect = (stride) => {
             const pts = [];
@@ -2822,43 +2829,49 @@
           };
 
           let raw = collect(step);
-          const maxParticles = 750;
+          const maxParticles = 2400;
           if (raw.length / 2 > maxParticles) {
             const ratio = Math.sqrt(raw.length / 2 / maxParticles);
             step = Math.max(step + 1, Math.ceil(step * ratio));
             raw = collect(step);
           }
 
-          const cx = W / 2;
-          const cy = H / 2;
+          let minX = W;
+          let maxX = 0;
+          for (let i = 0; i < raw.length; i += 2) {
+            const px = raw[i];
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+          }
+          if (minX > maxX) {
+            minX = 0;
+            maxX = W;
+          }
+          stage.minX = minX;
+          stage.maxX = maxX;
+          const spanX = Math.max(1, maxX - minX);
+
           const particles = [];
           for (let i = 0; i < raw.length; i += 2) {
             const px = raw[i];
             const py = raw[i + 1];
-            const dx = px - cx;
-            const dy = py - cy;
-            const dist = Math.hypot(dx, dy) || 1;
-            const speed = 1.6 + Math.random() * 5.2;
-            const wind = (Math.random() - 0.32) * 3.8;
-            const lift = -0.6 - Math.random() * 2.2;
+            const nx = (px - minX) / spanX;
             particles.push({
               x: px,
               y: py,
-              vx: (dx / dist) * speed + wind,
-              vy: (dy / dist) * speed * 0.65 + lift,
-              size: Math.max(2, step * (0.48 + Math.random() * 0.52)),
-              color: stage.dust[Math.floor(Math.random() * stage.dust.length)],
-              alpha: 0.92 + Math.random() * 0.08,
-              decay: 0.011 + Math.random() * 0.015,
-              isRect: Math.random() > 0.38,
-              rot: Math.random() * Math.PI * 2,
-              vrot: (Math.random() - 0.5) * 0.16,
+              vx: 0.8 + Math.random() * 2.6,
+              vy: -0.35 - Math.random() * 1.7 + (Math.random() - 0.5) * 0.9,
+              delay: Math.max(0, nx * erosionDur + (Math.random() - 0.35) * 45),
+              phase: Math.random() * Math.PI * 2,
+              size: 1.1 + Math.random() * 1.8,
+              alpha: 0.55 + Math.random() * 0.43,
+              decay: 0.013 + Math.random() * 0.015,
             });
           }
           return particles;
         };
 
-        const totalDuration = reducedMotion ? 2200 : 2850;
+        const totalDuration = reducedMotion ? 2200 : 3150;
         const startTs = performance.now();
 
         const tick = (now) => {
@@ -2877,10 +2890,10 @@
             }
           } else if (elapsed < 180) {
             veilAlpha = (elapsed / 180) * 0.86;
-          } else if (elapsed < 1950) {
+          } else if (elapsed < 2150) {
             veilAlpha = 0.86;
           } else {
-            veilAlpha = Math.max(0, 1 - (elapsed - 1950) / 800) * 0.86;
+            veilAlpha = Math.max(0, 1 - (elapsed - 2150) / 850) * 0.86;
           }
 
           if (veilAlpha > 0.002) {
@@ -2918,8 +2931,8 @@
               if (elapsed >= stage.start && elapsed < stage.pulverizeAt) {
                 const p = Math.min(1, (elapsed - stage.start) / 360);
                 const ease = 1 - Math.pow(1 - p, 4);
-                const scaleX = 0.68 + 0.38 * ease;
-                const scaleY = 0.92 + 0.1 * ease;
+                const scaleX = 0.72 + 0.28 * ease;
+                const scaleY = 0.94 + 0.06 * ease;
                 const alpha = Math.min(1, p * 2.4);
 
                 ctx.save();
@@ -2937,39 +2950,54 @@
                   stage.pulverized = true;
                   stage.particles = sampleWordParticles(stage);
                 }
+                const local = elapsed - stage.pulverizeAt;
+
+                // Keep the un-eroded right portion crisp while the left edge dissolves into dust
+                if (local < erosionDur) {
+                  anyParticleAlive = true;
+                  const frontX =
+                    stage.minX + Math.min(1, local / erosionDur) * (stage.maxX - stage.minX);
+                  ctx.save();
+                  ctx.beginPath();
+                  ctx.rect(frontX, 0, Math.max(0, W - frontX), H);
+                  ctx.clip();
+                  ctx.font = makeFont(stage.fontSize);
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillStyle = stage.color;
+                  ctx.fillText(stage.text, W / 2, H / 2);
+                  ctx.restore();
+                }
+
+                // Fine monochrome pigment dust drifting rightward with subtle air turbulence
+                ctx.fillStyle = stage.color;
+                const t = local * 0.008;
                 for (let i = 0; i < stage.particles.length; i += 1) {
                   const pt = stage.particles[i];
                   if (pt.alpha <= 0.01) continue;
+                  if (local < pt.delay) {
+                    anyParticleAlive = true;
+                    continue;
+                  }
                   anyParticleAlive = true;
 
-                  pt.x += pt.vx;
-                  pt.y += pt.vy;
-                  pt.vx *= 0.975;
-                  pt.vy += 0.035;
-                  pt.vy *= 0.98;
-                  pt.rot += pt.vrot;
+                  pt.x += pt.vx + Math.cos(t + pt.phase) * 0.18;
+                  pt.y += pt.vy + Math.sin(t * 1.2 + pt.phase) * 0.24;
+                  pt.vx *= 0.985;
+                  pt.vy *= 0.982;
                   pt.alpha -= pt.decay;
 
                   if (pt.alpha <= 0.01) continue;
-                  ctx.save();
-                  ctx.globalAlpha = Math.max(0, pt.alpha);
-                  ctx.fillStyle = pt.color;
-                  if (pt.isRect) {
-                    ctx.translate(pt.x, pt.y);
-                    ctx.rotate(pt.rot);
-                    ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
-                  } else {
-                    ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, pt.size * 0.5, 0, Math.PI * 2);
-                    ctx.fill();
-                  }
-                  ctx.restore();
+                  const grain = Math.max(0.7, pt.size * (0.45 + 0.55 * pt.alpha));
+                  ctx.globalAlpha = pt.alpha;
+                  ctx.fillRect(pt.x, pt.y, grain, grain);
                 }
+                ctx.globalAlpha = 1;
               }
             });
           }
 
-          if (elapsed < totalDuration && (elapsed < 1950 || anyParticleAlive || veilAlpha > 0.01)) {
+          if (elapsed < totalDuration && (elapsed < 2150 || anyParticleAlive || veilAlpha > 0.01)) {
             pulverizeRaf = requestAnimationFrame(tick);
           } else {
             stopManifestoPulverize();
